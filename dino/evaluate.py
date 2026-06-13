@@ -27,7 +27,7 @@ from sklearn.manifold import TSNE
 from sklearn.metrics import confusion_matrix
 
 from dino.config import cfg
-from dino.ds import MNISTClean
+from dino.ds import CleanDataset
 from dino.network import build_student_teacher
 from dino.train import DINOModule
 
@@ -49,7 +49,7 @@ print(f"Saved student weights → {BEST_PTH}")
 
 # ── 2. Extract features (clean, no augmentation) ───────────────────────────────
 def get_features(train: bool) -> tuple[torch.Tensor, torch.Tensor]:
-    ds = MNISTClean(cfg, train=train, root="./data")
+    ds = CleanDataset(cfg, train=train, root="./data")
     loader = DataLoader(ds, batch_size=512, shuffle=False,
                         num_workers=4, pin_memory=True)
     feats, labels = [], []

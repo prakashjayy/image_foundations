@@ -1,7 +1,7 @@
-# autoresearch — DINO on MNIST
+# autoresearch — DINO on CIFAR-10
 
 Autonomous experiment loop for self-supervised representation learning.
-Each run trains DINO on MNIST and measures k-NN classification accuracy.
+Each run trains DINO on CIFAR-10 and measures k-NN classification accuracy.
 
 ## Setup
 
@@ -29,17 +29,20 @@ Work with the user to:
 
 **Goal: maximise `val_knn_accuracy`** (higher is better — opposite of val_bpb).
 
-Each experiment runs for a fixed epoch budget (default `--epochs 30`).
+**This run is fixed to two constraints:**
+- **Epoch budget: 10.** Every experiment runs `--epochs 10` — do not increase it.
+- **Dataset: CIFAR-10.** Every run trains on CIFAR-10 via `--dataset cifar10`.
+
 Launch with:
 
 ```
-uv run dino/train.py --epochs 30 > run.log 2>&1
+uv run dino/train.py --epochs 10 --dataset cifar10 > run.log 2>&1
 ```
 
 Use `--precision 32` on MPS/CPU machines where fp16 is unsupported:
 
 ```
-uv run dino/train.py --epochs 30 --precision 32 > run.log 2>&1
+uv run dino/train.py --epochs 10 --dataset cifar10 --precision 32 > run.log 2>&1
 ```
 
 **What you CAN modify:**
@@ -131,7 +134,7 @@ LOOP FOREVER:
 1. Check git state: current branch and commit.
 2. Pick one idea. Edit `dino/network.py`, `dino/config.py`, or `dino/train.py`.
 3. `git commit`
-4. Run: `uv run dino/train.py --epochs 10 [--precision 32] > run.log 2>&1`
+4. Run: `uv run dino/train.py --epochs 10 --dataset cifar10 [--precision 32] > run.log 2>&1`
 5. Read results: `grep "^val_knn_accuracy:\|^peak_vram_mb:" run.log`
 6. If empty → crashed. `tail -n 50 run.log`, fix if trivial, else log `crash` and move on.
 7. Record in `results.tsv`.

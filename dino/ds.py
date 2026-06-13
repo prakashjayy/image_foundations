@@ -1,12 +1,12 @@
 """
-MNIST multi-crop dataset for DINO.
+Multi-crop dataset for DINO (MNIST or CIFAR-10, selected via cfg.data.dataset).
 
 Each __getitem__ returns (crops, label) where crops is a flat list:
   [global_0, global_1, local_0, ..., local_{n-1}]
-  Every element is a (1, H, W) float tensor, normalised.
+  Every element is a (C, H, W) float tensor, normalised (C=1 MNIST, C=3 CIFAR-10).
 
 The DataLoader collate function re-organises this into:
-  crops : list of V tensors, each (B, 1, H, W)   — one tensor per view
+  crops : list of V tensors, each (B, C, H, W)   — one tensor per view
   labels: (B,) int64 tensor
 
 V = n_global_crops + n_local_crops  (8 by default: 2 global + 6 local)
@@ -24,17 +24,27 @@ if __name__ == "__main__":
 
 import torch
 from torch.utils.data import DataLoader, Dataset
-from torchvision.datasets import MNIST
+from torchvision.datasets import CIFAR10, MNIST
 
 from dino.config import DINOConfig, cfg as default_cfg
 from dino.transforms import clean_transform, global_transform, local_transform, MNIST_MEAN, MNIST_STD
 
 
-class MNISTMultiCrop(Dataset):
-    """Wraps torchvision MNIST and applies n_global + n_local random crop transforms."""
+def _base_dataset(cfg: DINOConfig, train: bool, root: str):
+    """torchvision dataset for cfg.data.dataset; returns (PIL image, int label) items."""
+    name = cfg.data.dataset
+    if name == "mnist":
+        return MNIST(root=root, train=train, download=True)
+    if name == "cifar10":
+        return CIFAR10(root=root, train=train, download=True)
+    raise ValueError(f"Unknown dataset {name!r}; choose 'mnist' or 'cifar10'")
+
+
+class MultiCropDataset(Dataset):
+    """Wraps MNIST/CIFAR-10 and applies n_global + n_local random crop transforms."""
 
     def __init__(self, cfg: DINOConfig, train: bool = True, root: str = "./data"):
-        self.base = MNIST(root=root, train=train, download=True)
+        self.base = _base_dataset(cfg, train, root)
         # Each call to the same transform object samples a fresh random crop,
         # so a single transform instance suffices per view type.
         self.global_tfms = [global_transform(cfg.data) for _ in range(cfg.data.n_global_crops)]
@@ -44,19 +54,19 @@ class MNISTMultiCrop(Dataset):
         return len(self.base)
 
     def __getitem__(self, idx: int):
-        img, label = self.base[idx]          # img: PIL Image mode 'L', 28×28
+        img, label = self.base[idx]          # MNIST: PIL 'L' 28×28; CIFAR-10: PIL 'RGB' 32×32
         crops = (
-            [t(img) for t in self.global_tfms]   # 2 × (1, 28, 28)
-            + [t(img) for t in self.local_tfms]  # 4 × (1, 14, 14)
+            [t(img) for t in self.global_tfms]   # n_global × (C, global_crop_size, …)
+            + [t(img) for t in self.local_tfms]  # n_local  × (C, local_crop_size, …)
         )
         return crops, label
 
 
-class MNISTClean(Dataset):
-    """MNIST with a single no-augmentation transform for kNN bank/query eval."""
+class CleanDataset(Dataset):
+    """MNIST/CIFAR-10 with a single no-augmentation transform for kNN bank/query eval."""
 
     def __init__(self, cfg: DINOConfig, train: bool, root: str = "./data"):
-        self.base = MNIST(root=root, train=train, download=True)
+        self.base = _base_dataset(cfg, train, root)
         self.tfm = clean_transform(cfg.data)
 
     def __len__(self) -> int:
@@ -74,7 +84,7 @@ def collate_multicrop(batch: list) -> tuple[list[torch.Tensor], torch.Tensor]:
     different spatial sizes (global vs local), so we collate per-view instead.
 
     Returns:
-        crops : list of V tensors each (B, 1, H, W)
+        crops : list of V tensors each (B, C, H, W)
         labels: (B,) int64
     """
     n_views = len(batch[0][0])
@@ -89,7 +99,7 @@ def build_dataloader(
     root: str = "./data",
     num_workers: int | None = None,
 ) -> DataLoader:
-    dataset = MNISTMultiCrop(cfg, train=train, root=root)
+    dataset = MultiCropDataset(cfg, train=train, root=root)
     return DataLoader(
         dataset,
         batch_size=cfg.train.batch_size,

@@ -35,8 +35,8 @@ from torch.optim import AdamW
 from torch.optim.lr_scheduler import CosineAnnealingLR, LinearLR, SequentialLR
 from torch.utils.data import DataLoader
 
-from dino.config import DINOConfig, cfg as default_cfg
-from dino.ds import MNISTClean, MNISTMultiCrop, collate_multicrop
+from dino.config import DINOConfig, apply_dataset, cfg as default_cfg
+from dino.ds import CleanDataset, MultiCropDataset, collate_multicrop
 from dino.loss import DINOLoss
 from dino.network import build_student_teacher
 
@@ -67,8 +67,8 @@ class DINODataModule(L.LightningDataModule):
         self.data_root = data_root
 
     def setup(self, stage: str | None = None):
-        self.train_ds = MNISTMultiCrop(self.cfg, train=True,  root=self.data_root)
-        self.val_ds   = MNISTMultiCrop(self.cfg, train=False, root=self.data_root)
+        self.train_ds = MultiCropDataset(self.cfg, train=True,  root=self.data_root)
+        self.val_ds   = MultiCropDataset(self.cfg, train=False, root=self.data_root)
 
     def train_dataloader(self) -> DataLoader:
         return DataLoader(
@@ -79,6 +79,8 @@ class DINODataModule(L.LightningDataModule):
             pin_memory=True,
             collate_fn=collate_multicrop,
             drop_last=True,
+            persistent_workers=self.cfg.train.persistent_workers,
+            prefetch_factor=self.cfg.train.prefetch_factor,
         )
 
     def val_dataloader(self) -> DataLoader:
@@ -89,16 +91,21 @@ class DINODataModule(L.LightningDataModule):
             num_workers=self.cfg.train.num_workers,
             pin_memory=True,
             collate_fn=collate_multicrop,
+            persistent_workers=self.cfg.train.persistent_workers,
+            prefetch_factor=self.cfg.train.prefetch_factor,
         )
 
     def _clean_loader(self, train: bool) -> DataLoader:
-        ds = MNISTClean(self.cfg, train=train, root=self.data_root)
+        # Recreated each validation (not persistent), so no persistent_workers —
+        # but prefetch still helps stream the 60k-image kNN bank/query passes.
+        ds = CleanDataset(self.cfg, train=train, root=self.data_root)
         return DataLoader(
             ds,
             batch_size=self.cfg.train.batch_size * 2,
             shuffle=False,
             num_workers=self.cfg.train.num_workers,
             pin_memory=True,
+            prefetch_factor=self.cfg.train.prefetch_factor,
         )
 
 
@@ -323,7 +330,11 @@ class DINOModule(L.LightningModule):
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(description="Train DINO on MNIST")
+    parser = argparse.ArgumentParser(description="Train DINO on MNIST or CIFAR-10")
+    parser.add_argument(
+        "--dataset", type=str, default="mnist", choices=["mnist", "cifar10"],
+        help="Dataset to train on (sets in_channels: mnist→1, cifar10→3).",
+    )
     parser.add_argument(
         "--knn-samples", type=int, default=None, metavar="N",
         help=(
@@ -345,6 +356,7 @@ if __name__ == "__main__":
 
     # Apply CLI overrides to config.
     cfg = default_cfg
+    apply_dataset(cfg, args.dataset)   # sets data.dataset + data.in_channels
     if args.epochs is not None:
         cfg.schedule.total_epochs = args.epochs
     if args.precision is not None:
@@ -370,7 +382,7 @@ if __name__ == "__main__":
     lr_monitor = LearningRateMonitor(logging_interval="epoch")
     progress   = TQDMProgressBar(refresh_rate=20)
 
-    logger = TensorBoardLogger(save_dir="dino/logs", name="mnist_dino")
+    logger = TensorBoardLogger(save_dir="dino/logs", name=f"{args.dataset}_dino")
 
     trainer = L.Trainer(
         max_epochs=cfg.schedule.total_epochs,

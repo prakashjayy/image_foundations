@@ -17,11 +17,16 @@ from dataclasses import dataclass, field
 
 @dataclass
 class DataConfig:
+    # Dataset to train on: "mnist" (1-channel) or "cifar10" (3-channel).
+    # Set via train.py's --dataset flag; apply_dataset() syncs in_channels.
+    dataset: str = "mnist"
+
     # Paper trains on ImageNet (224×224 RGB). MNIST is 28×28 grayscale.
     # We resize to 32×32 so the network has cleaner power-of-2 spatial dims.
     image_size: int = 32
 
-    # Single channel (grayscale). Paper uses 3-channel RGB.
+    # Input channels: 1 for MNIST (grayscale), 3 for CIFAR-10 (RGB).
+    # apply_dataset() sets this from the chosen dataset. Paper uses 3-channel RGB.
     in_channels: int = 1
 
     # Multi-crop: paper uses 2 global views (224×224) + 6 local views (96×96).
@@ -208,8 +213,18 @@ class TrainConfig:
     # fp16 via Lightning for training speed.
     precision: str = "16-mixed"
 
-    # Number of DataLoader workers.
-    num_workers: int = 4
+    # Number of DataLoader workers. Set to the machine's core count (8):
+    # profiling showed data-loading is the bottleneck at 4 workers, and 8 halves
+    # it to ~the GPU compute floor (beyond 8 oversubscribes the cores → slower).
+    num_workers: int = 8
+
+    # Keep workers alive across epochs — avoids the per-epoch re-spawn cost,
+    # which is significant for short (10-epoch) runs. Needs num_workers > 0.
+    persistent_workers: bool = True
+
+    # Batches each worker prefetches ahead of the GPU (PyTorch default 2).
+    # Higher hides data-loading latency behind compute. Needs num_workers > 0.
+    prefetch_factor: int = 4
 
     # Gradient clipping. Paper does not mention it, but useful for stability
     # with small datasets.
@@ -253,6 +268,20 @@ class DINOConfig:
     @property
     def lr(self) -> float:
         return self.optimizer.base_lr * self.train.batch_size / 256
+
+
+def apply_dataset(config: DINOConfig, dataset: str) -> DINOConfig:
+    """Configure dataset-dependent fields in place (mnist | cifar10).
+
+    Sets data.dataset and data.in_channels (mnist → 1, cifar10 → 3).
+    Everything downstream reads these: the network stem (network.py) and the
+    normalisation stats (transforms.py).
+    """
+    if dataset not in ("mnist", "cifar10"):
+        raise ValueError(f"Unknown dataset {dataset!r}; choose 'mnist' or 'cifar10'")
+    config.data.dataset = dataset
+    config.data.in_channels = 3 if dataset == "cifar10" else 1
+    return config
 
 
 # Default config instance ready to import

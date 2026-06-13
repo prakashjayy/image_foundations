@@ -7,8 +7,11 @@ __pycache__/
 *.so
 
 # dino
-dino/checkpoints 
+dino/checkpoints
 dino/logs
+dino/results.tsv
+dino/run.log
+data/
 
 # Distribution / packaging
 .claude.md
