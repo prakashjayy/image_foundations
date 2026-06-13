@@ -1,5 +1,5 @@
 """
-DINO configuration for MNIST training.
+DINO configuration for CIFAR-10 training.
 
 Paper: "Emerging Properties in Self-Supervised Vision Transformers"
        Caron et al., 2021 (arXiv:2104.14294)
@@ -19,15 +19,16 @@ from dataclasses import dataclass, field
 class DataConfig:
     # Dataset to train on: "mnist" (1-channel) or "cifar10" (3-channel).
     # Set via train.py's --dataset flag; apply_dataset() syncs in_channels.
-    dataset: str = "mnist"
+    # Default is cifar10 — the best-knn target of autoresearch/jun13.
+    dataset: str = "cifar10"
 
     # Paper trains on ImageNet (224×224 RGB). MNIST is 28×28 grayscale.
     # We resize to 32×32 so the network has cleaner power-of-2 spatial dims.
     image_size: int = 32
 
     # Input channels: 1 for MNIST (grayscale), 3 for CIFAR-10 (RGB).
-    # apply_dataset() sets this from the chosen dataset. Paper uses 3-channel RGB.
-    in_channels: int = 1
+    # apply_dataset() sets this from the chosen dataset. Default matches dataset=cifar10.
+    in_channels: int = 3
 
     # Multi-crop: paper uses 2 global views (224×224) + 6 local views (96×96).
     # Scale for global views: (0.32, 1.0). Paper found 0.32 optimal (Appendix E).

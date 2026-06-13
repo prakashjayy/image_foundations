@@ -332,8 +332,8 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Train DINO on MNIST or CIFAR-10")
     parser.add_argument(
-        "--dataset", type=str, default="mnist", choices=["mnist", "cifar10"],
-        help="Dataset to train on (sets in_channels: mnist→1, cifar10→3).",
+        "--dataset", type=str, default="cifar10", choices=["mnist", "cifar10"],
+        help="Dataset to train on (sets in_channels: mnist→1, cifar10→3). Default: cifar10.",
     )
     parser.add_argument(
         "--knn-samples", type=int, default=None, metavar="N",
