@@ -147,11 +147,18 @@ class ResNetBackbone(nn.Module):
 # ---------------------------------------------------------------------------
 
 class PatchEmbed(nn.Module):
-    "Conv patchify (DINOv2 patch_embed.py): (B,C,H,W) → (B, N, D) via kernel=stride=patch."
+    "Convolutional stem (early-conv ViT, Xiao et al. 2021): log2(patch) stacked 3x3 stride-2 convs give the ViT conv locality the plain patchify lacks, downsampling by `patch` to the same token grid."
 
     def __init__(self, in_ch: int, embed_dim: int, patch: int):
         super().__init__()
-        self.proj = nn.Conv2d(in_ch, embed_dim, kernel_size=patch, stride=patch)
+        assert patch & (patch - 1) == 0, "conv stem needs a power-of-2 patch size"
+        n = patch.bit_length() - 1                       # number of stride-2 convs = log2(patch)
+        chs = [in_ch] + [max(embed_dim // (2 ** (n - i - 1)), 24) for i in range(n)]
+        layers: list[nn.Module] = []
+        for i in range(n):
+            layers += [nn.Conv2d(chs[i], chs[i + 1], 3, stride=2, padding=1), nn.GELU()]
+        layers.append(nn.Conv2d(chs[-1], embed_dim, 1))  # 1x1 project to D
+        self.proj = nn.Sequential(*layers)
 
     def forward(self, x: torch.Tensor):
         x = self.proj(x)                       # (B, D, H', W')
