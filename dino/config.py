@@ -196,9 +196,9 @@ class OptimizerConfig:
 
     # Base learning rate. Paper uses lr = 0.0005 × batch_size / 256.
     # With batch_size=256 → lr = 0.0005. Linear scaling rule [Goyal et al. 2017].
-    # autoresearch jun14: 1e-3 best on plain ViT (1.5e-3 was unstable). Conv stem stabilizes
-    # ViT training (Xiao 2021) → re-test 1.5e-3 on the conv-stem model.
-    base_lr: float = 1.5e-3
+    # autoresearch jun14: conv-stem stable at 1.5e-3 (0.909), collapses at 2e-3. Probe the
+    # peak between them on the depth-8 model → 1.7e-3.
+    base_lr: float = 1.7e-3
 
     # AdamW betas — paper does not specify, standard defaults assumed.
     betas: tuple = (0.9, 0.999)
