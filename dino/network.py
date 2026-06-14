@@ -122,6 +122,7 @@ class ResNetBackbone(nn.Module):
         self.layer4 = self._make_layer(ch[2], ch[3], bl[3], stride=2)
 
         self.pool = nn.AdaptiveMaxPool2d(1)
+        self.out_dim = ch[-1]   # feature width seen by the projection head
 
     @staticmethod
     def _make_layer(in_ch: int, out_ch: int, n: int, stride: int) -> nn.Sequential:
@@ -130,14 +131,174 @@ class ResNetBackbone(nn.Module):
             layers.append(BasicBlock(out_ch, out_ch))
         return nn.Sequential(*layers)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, mask=None):
+        "Returns (cls_feat, patch_feat); `mask` is ignored (ResNet has no patch tokens for iBOT)."
         x = self.stem(x)
         x = self.layer1(x)
         x = self.layer2(x)
         x = self.layer3(x)
         x = self.layer4(x)
         x = self.pool(x).flatten(1)     # (B, feat_dim)
+        return x, None
+
+
+# ---------------------------------------------------------------------------
+# ViT backbone  f  (DINOv2 — exposes patch tokens for the iBOT loss)
+# ---------------------------------------------------------------------------
+
+class PatchEmbed(nn.Module):
+    "Conv patchify (DINOv2 patch_embed.py): (B,C,H,W) → (B, N, D) via kernel=stride=patch."
+
+    def __init__(self, in_ch: int, embed_dim: int, patch: int):
+        super().__init__()
+        self.proj = nn.Conv2d(in_ch, embed_dim, kernel_size=patch, stride=patch)
+
+    def forward(self, x: torch.Tensor):
+        x = self.proj(x)                       # (B, D, H', W')
+        H, W = x.shape[-2:]
+        return x.flatten(2).transpose(1, 2), (H, W)   # (B, N, D), grid
+
+
+class Attention(nn.Module):
+    "Standard multi-head self-attention (DINOv2 attention.py) via scaled_dot_product_attention."
+
+    def __init__(self, dim: int, heads: int):
+        super().__init__()
+        self.heads = heads
+        self.qkv = nn.Linear(dim, dim * 3)
+        self.proj = nn.Linear(dim, dim)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        B, N, C = x.shape
+        qkv = self.qkv(x).reshape(B, N, 3, self.heads, C // self.heads).permute(2, 0, 3, 1, 4)
+        q, k, v = qkv.unbind(0)
+        x = F.scaled_dot_product_attention(q, k, v)
+        return self.proj(x.transpose(1, 2).reshape(B, N, C))
+
+
+class SwiGLUFFN(nn.Module):
+    "Gated SwiGLU feed-forward (DINOv2 swiglu_ffn.py): W3·(SiLU(W1 x) ⊙ W2 x)."
+
+    def __init__(self, dim: int, hidden: int):
+        super().__init__()
+        self.w12 = nn.Linear(dim, 2 * hidden)
+        self.w3  = nn.Linear(hidden, dim)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x1, x2 = self.w12(x).chunk(2, dim=-1)
+        return self.w3(F.silu(x1) * x2)
+
+
+class MLPFFN(nn.Module):
+    "Plain GELU MLP feed-forward (DINOv2 mlp.py), used by distilled models."
+
+    def __init__(self, dim: int, hidden: int):
+        super().__init__()
+        self.fc1 = nn.Linear(dim, hidden)
+        self.fc2 = nn.Linear(hidden, dim)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.fc2(F.gelu(self.fc1(x)))
+
+
+class LayerScale(nn.Module):
+    "Per-channel learnable residual gain γ (DINOv2 Sec 4); init ~1e-5 stabilises deep training."
+
+    def __init__(self, dim: int, init: float):
+        super().__init__()
+        self.gamma = nn.Parameter(init * torch.ones(dim))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return x * self.gamma
+
+
+def drop_path(x: torch.Tensor, p: float, training: bool) -> torch.Tensor:
+    "Stochastic depth: drop the whole residual branch for a random `p` fraction of the batch."
+    if p == 0.0 or not training:
         return x
+    keep = 1.0 - p
+    mask = torch.empty(x.shape[0], 1, 1, device=x.device, dtype=x.dtype).bernoulli_(keep)
+    return x * mask / keep
+
+
+class Block(nn.Module):
+    "Pre-norm transformer block (DINOv2 block.py): LN→attn→LayerScale→＋, LN→FFN→LayerScale→＋."
+
+    def __init__(self, dim, heads, mlp_ratio, ffn, ls_init, drop_path_rate):
+        super().__init__()
+        hidden = int(dim * mlp_ratio)
+        self.norm1, self.attn, self.ls1 = nn.LayerNorm(dim), Attention(dim, heads), LayerScale(dim, ls_init)
+        self.norm2 = nn.LayerNorm(dim)
+        self.ffn = SwiGLUFFN(dim, hidden) if ffn == "swiglu" else MLPFFN(dim, hidden)
+        self.ls2 = LayerScale(dim, ls_init)
+        self.drop_path_rate = drop_path_rate
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = x + drop_path(self.ls1(self.attn(self.norm1(x))), self.drop_path_rate, self.training)
+        x = x + drop_path(self.ls2(self.ffn(self.norm2(x))), self.drop_path_rate, self.training)
+        return x
+
+
+class ViTBackbone(nn.Module):
+    """DINOv2 Vision Transformer: patch-embed → [CLS] + registers + patches → N blocks → norm.
+
+    Returns (cls_feat, patch_feat). The student can mask patches (iBOT): masked patch
+    embeddings are replaced by a learnable mask token before the blocks (DINOv2 Sec 4).
+    Absolute learnable position embeddings are bicubically interpolated for local crops
+    whose grid differs from the global one — there is no RoPE (that is DINOv3).
+    """
+
+    def __init__(self, cfg: BackboneConfig, in_channels: int, img_size: int):
+        super().__init__()
+        d, p = cfg.embed_dim, cfg.patch_size
+        self.patch_size, self.embed_dim, self.out_dim = p, d, d
+        self.grid = img_size // p                       # base (global) token grid, e.g. 8
+
+        self.patch_embed = PatchEmbed(in_channels, d, p)
+        self.cls_token   = nn.Parameter(torch.zeros(1, 1, d))
+        self.mask_token  = nn.Parameter(torch.zeros(1, d))
+        self.pos_embed   = nn.Parameter(torch.zeros(1, 1 + self.grid * self.grid, d))
+        self.register_tokens = (
+            nn.Parameter(torch.zeros(1, cfg.num_register_tokens, d))
+            if cfg.num_register_tokens else None
+        )
+        self.blocks = nn.ModuleList([
+            Block(d, cfg.vit_heads, cfg.mlp_ratio, cfg.ffn, cfg.layerscale_init, cfg.drop_path)
+            for _ in range(cfg.depth)
+        ])
+        self.norm = nn.LayerNorm(d)
+        self.n_reg = 0 if self.register_tokens is None else cfg.num_register_tokens
+
+        for t in (self.pos_embed, self.cls_token, self.mask_token):
+            nn.init.trunc_normal_(t, std=0.02)
+        if self.register_tokens is not None:
+            nn.init.trunc_normal_(self.register_tokens, std=0.02)
+
+    def _interp_pos(self, H: int, W: int) -> torch.Tensor:
+        "Position embedding for an H×W patch grid, bicubically interpolated from the base grid."
+        if H == self.grid and W == self.grid:
+            return self.pos_embed
+        cls_pos, patch_pos = self.pos_embed[:, :1], self.pos_embed[:, 1:]
+        patch_pos = patch_pos.reshape(1, self.grid, self.grid, -1).permute(0, 3, 1, 2)
+        patch_pos = F.interpolate(patch_pos.float(), size=(H, W), mode="bicubic", align_corners=False)
+        patch_pos = patch_pos.permute(0, 2, 3, 1).reshape(1, H * W, -1).to(cls_pos.dtype)
+        return torch.cat([cls_pos, patch_pos], dim=1)
+
+    def forward(self, x: torch.Tensor, mask=None):
+        "Returns (cls_feat (B,D), patch_feat (B,N,D)); `mask` (B,N) bool swaps masked patches for the mask token."
+        B = x.shape[0]
+        tokens, (H, W) = self.patch_embed(x)            # (B, N, D)
+        if mask is not None:
+            tokens = torch.where(mask.unsqueeze(-1), self.mask_token.to(tokens.dtype), tokens)
+        x = torch.cat([self.cls_token.expand(B, -1, -1), tokens], dim=1)
+        x = x + self._interp_pos(H, W)
+        if self.register_tokens is not None:
+            reg = self.register_tokens.expand(B, -1, -1)
+            x = torch.cat([x[:, :1], reg, x[:, 1:]], dim=1)   # [CLS, registers, patches]
+        for blk in self.blocks:
+            x = blk(x)
+        x = self.norm(x)
+        return x[:, 0], x[:, 1 + self.n_reg:]           # cls_feat, patch_feat
 
 
 # ---------------------------------------------------------------------------
@@ -207,16 +368,26 @@ class DINONet(nn.Module):
 
     def __init__(self, cfg: DINOConfig):
         super().__init__()
-        self.backbone = ResNetBackbone(cfg.backbone, in_channels=cfg.data.in_channels)
-        self.head = DINOHead(cfg.head, in_dim=cfg.backbone.feat_dim)
+        if cfg.backbone.name == "vit":
+            self.backbone = ViTBackbone(cfg.backbone, cfg.data.in_channels, cfg.data.global_crop_size)
+        else:
+            self.backbone = ResNetBackbone(cfg.backbone, in_channels=cfg.data.in_channels)
+        self.head = DINOHead(cfg.head, in_dim=self.backbone.out_dim)
+        # Untied second head for the iBOT patch loss (DINOv2 Sec 4: separate heads
+        # beat sharing at scale). Built only when iBOT is enabled.
+        self.ibot_head = (
+            DINOHead(cfg.head, in_dim=self.backbone.out_dim)
+            if cfg.loss.ibot_weight > 0 else None
+        )
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """Returns raw (pre-softmax) logits of shape (B, K)."""
-        return self.head(self.backbone(x))
+    def forward(self, x: torch.Tensor, mask=None) -> dict:
+        "Dict: 'dino' (B,K) cls logits, 'feat' (B,D) cls feature, 'patch_feat' (B,N,D) raw patch tokens or None."
+        cls_feat, patch_feat = self.backbone(x, mask)
+        return {"dino": self.head(cls_feat), "feat": cls_feat, "patch_feat": patch_feat}
 
     def get_features(self, x: torch.Tensor) -> torch.Tensor:
         """Backbone-only features used for k-NN evaluation (paper Appendix F.1)."""
-        return self.backbone(x)
+        return self.backbone(x)[0]
 
 
 # ---------------------------------------------------------------------------
@@ -265,8 +436,8 @@ if __name__ == "__main__":
                                 cfg.data.local_crop_size) for _ in range(cfg.data.n_local_crops)]
 
     with torch.no_grad():
-        student_out = [student(v) for v in global_crops + local_crops]
-        teacher_out = [teacher(v) for v in global_crops]
+        student_out = [student(v)["dino"] for v in global_crops + local_crops]
+        teacher_out = [teacher(v)["dino"] for v in global_crops]
 
     print("=" * 55)
     print("Network output shapes")
@@ -299,8 +470,8 @@ if __name__ == "__main__":
     print("DINO loss (one batch, teacher_temp=0.04)")
     # Re-run with grad for loss
     student.train()
-    student_out_g = [student(v) for v in global_crops + local_crops]
-    teacher_out_g = [teacher(v) for v in global_crops]
+    student_out_g = [student(v)["dino"] for v in global_crops + local_crops]
+    teacher_out_g = [teacher(v)["dino"] for v in global_crops]
     loss_fn = DINOLoss(cfg)
     loss = loss_fn(student_out_g, teacher_out_g, teacher_temp=0.04)
     print(f"    loss = {loss.item():.4f}  (≈ ln({cfg.head.out_dim}) = {torch.log(torch.tensor(float(cfg.head.out_dim))):.4f} at init)")

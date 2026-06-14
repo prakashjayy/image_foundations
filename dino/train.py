@@ -35,9 +35,12 @@ from torch.optim import AdamW
 from torch.optim.lr_scheduler import CosineAnnealingLR, LinearLR, SequentialLR
 from torch.utils.data import DataLoader
 
-from dino.config import DINOConfig, apply_dataset, cfg as default_cfg
+from dino.config import (
+    DINOConfig, apply_dataset, apply_dinov2, apply_dinov2_lite, apply_dinov2_resnet,
+    cfg as default_cfg,
+)
 from dino.ds import CleanDataset, MultiCropDataset, collate_multicrop
-from dino.loss import DINOLoss
+from dino.loss import DINOLoss, IBOTLoss, koleo_loss
 from dino.network import build_student_teacher
 
 
@@ -54,6 +57,18 @@ def linear_warmup(epoch: int, warmup: int, start: float, end: float) -> float:
     if epoch >= warmup:
         return end
     return start + (end - start) * epoch / warmup
+
+
+def make_masks(B: int, n_patches: int, ratio_range: tuple, device) -> torch.Tensor:
+    "Per-sample boolean patch masks (B, n_patches) for iBOT; masked fraction ~U(ratio_range), ≥1 per row."
+    lo, hi = ratio_range
+    ratios = lo + (hi - lo) * torch.rand(B, 1, device=device)
+    noise  = torch.rand(B, n_patches, device=device)
+    masks  = noise < ratios
+    empty  = ~masks.any(dim=1)
+    if empty.any():                                  # guarantee at least one masked patch
+        masks[empty, noise[empty].argmin(dim=1)] = True
+    return masks
 
 
 # ---------------------------------------------------------------------------
@@ -120,6 +135,10 @@ class DINOModule(L.LightningModule):
         self.student, self.teacher = build_student_teacher(cfg)
         self.criterion = DINOLoss(cfg)
 
+        # DINOv2 extras (each a no-op at its default weight of 0).
+        self.ibot_criterion = IBOTLoss(cfg) if cfg.loss.ibot_weight > 0 else None
+        self.koleo_weight   = cfg.loss.koleo_weight
+
         # Mutable state updated by per-epoch / per-step schedules.
         self.teacher_temp     = cfg.temperature.teacher_temp_start
         self.teacher_momentum = cfg.momentum.momentum_start
@@ -162,14 +181,49 @@ class DINOModule(L.LightningModule):
 
     def training_step(self, batch: tuple, batch_idx: int) -> torch.Tensor:
         crops, _ = batch
-        # crops: list[n_global + n_local] of (B, 1, H, W)
+        # crops: list[n_global + n_local] of (B, C, H, W)
         n_global = self.cfg.data.n_global_crops
+        ibot_on  = self.ibot_criterion is not None
 
-        student_out = [self.student(v) for v in crops]
+        # iBOT masks the student's global crops only (teacher always sees them whole).
+        masks = None
+        if ibot_on:
+            B = crops[0].shape[0]
+            g = self.cfg.data.global_crop_size // self.cfg.backbone.patch_size
+            masks = [make_masks(B, g * g, self.cfg.loss.mask_ratio, self.device) for _ in range(n_global)]
+
+        student_global = [self.student(crops[i], masks[i] if ibot_on else None) for i in range(n_global)]
+        student_local  = [self.student(v) for v in crops[n_global:]]
+        student_out    = student_global + student_local
         with torch.no_grad():
-            teacher_out = [self.teacher(v) for v in crops[:n_global]]
+            teacher_global = [self.teacher(v) for v in crops[:n_global]]
 
-        loss = self.criterion(student_out, teacher_out, self.teacher_temp)
+        dino_loss = self.criterion(
+            [o["dino"] for o in student_out],
+            [o["dino"] for o in teacher_global],
+            self.teacher_temp,
+        )
+        loss = dino_loss
+        self.log("train/dino_loss", dino_loss, on_step=True, on_epoch=True, prog_bar=True)
+
+        # iBOT: project only the masked patch tokens through the (untied) iBOT heads.
+        if ibot_on:
+            s_feat = torch.cat([student_global[i]["patch_feat"][masks[i]] for i in range(n_global)])
+            t_feat = torch.cat([teacher_global[i]["patch_feat"][masks[i]] for i in range(n_global)])
+            ibot_loss = self.ibot_criterion(
+                self.student.ibot_head(s_feat),
+                self.teacher.ibot_head(t_feat).detach(),
+                self.teacher_temp,
+            )
+            loss = loss + self.cfg.loss.ibot_weight * ibot_loss
+            self.log("train/ibot_loss", ibot_loss, on_step=True, on_epoch=True, prog_bar=True)
+
+        # KoLeo: spread the student's global features across the batch.
+        if self.koleo_weight > 0:
+            kl = sum(koleo_loss(o["feat"]) for o in student_global) / n_global
+            loss = loss + self.koleo_weight * kl
+            self.log("train/koleo_loss", kl, on_step=True, on_epoch=True)
+
         self.log("train/loss", loss, on_step=True, on_epoch=True, prog_bar=True)
         return loss
 
@@ -199,8 +253,8 @@ class DINOModule(L.LightningModule):
         n_global = self.cfg.data.n_global_crops
 
         # DINO loss on the validation split — monitors representation collapse.
-        student_out = [self.student(v) for v in crops]
-        teacher_out = [self.teacher(v) for v in crops[:n_global]]
+        student_out = [self.student(v)["dino"] for v in crops]
+        teacher_out = [self.teacher(v)["dino"] for v in crops[:n_global]]
         loss = self.criterion(student_out, teacher_out, self.teacher_temp)
         self.log("val/loss", loss, on_step=False, on_epoch=True, prog_bar=True)
         return loss
@@ -330,7 +384,7 @@ class DINOModule(L.LightningModule):
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(description="Train DINO on MNIST or CIFAR-10")
+    parser = argparse.ArgumentParser(description="Train DINO / DINOv2 on MNIST or CIFAR-10")
     parser.add_argument(
         "--dataset", type=str, default="cifar10", choices=["mnist", "cifar10"],
         help="Dataset to train on (sets in_channels: mnist→1, cifar10→3). Default: cifar10.",
@@ -352,11 +406,75 @@ if __name__ == "__main__":
         choices=["32", "16-mixed", "bf16-mixed"],
         help="Override config precision (e.g. '32' for MPS / CPU).",
     )
+
+    # ── DINOv2 extensions ───────────────────────────────────────────────────
+    # The two umbrella presets are mutually exclusive.
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--dinov2", action="store_true",
+        help="Umbrella flag: ViT+SwiGLU+registers backbone, Sinkhorn centering, "
+             "KoLeo + iBOT. Equivalent to enabling all the granular flags below.",
+    )
+    mode.add_argument(
+        "--dinov2-resnet", action="store_true",
+        help="ResNet backbone with DINOv2's backbone-agnostic wins only: Sinkhorn "
+             "centering + KoLeo (no iBOT/SwiGLU/registers — those are ViT-only).",
+    )
+    mode.add_argument(
+        "--dinov2-lite", action="store_true",
+        help="Budget ViT baseline for autoresearch: the full --dinov2 recipe but with "
+             "2 global + 6 local crops and K=2048 (~3x cheaper, ~half the VRAM).",
+    )
+    parser.add_argument(
+        "--backbone", type=str, default=None, choices=["resnet", "vit"],
+        help="Backbone: 'resnet' (DINO v1) or 'vit' (DINOv2, exposes patch tokens for iBOT).",
+    )
+    parser.add_argument(
+        "--ffn", type=str, default=None, choices=["mlp", "swiglu"],
+        help="ViT transformer-block FFN: 'mlp' (GELU) or 'swiglu'. ViT backbone only.",
+    )
+    parser.add_argument(
+        "--num-registers", type=int, default=None, metavar="R",
+        help="Number of register tokens in the ViT backbone (0 disables).",
+    )
+    parser.add_argument(
+        "--teacher-centering", type=str, default=None, choices=["softmax", "sinkhorn"],
+        help="Teacher target construction: 'softmax' (DINO EMA centering) or 'sinkhorn' (SK).",
+    )
+    parser.add_argument(
+        "--koleo-weight", type=float, default=None, metavar="W",
+        help="KoLeo feature-spreading regulariser weight (0 disables).",
+    )
+    parser.add_argument(
+        "--ibot-weight", type=float, default=None, metavar="W",
+        help="iBOT masked-patch loss weight (0 disables). Requires --backbone vit.",
+    )
     args = parser.parse_args()
 
     # Apply CLI overrides to config.
     cfg = default_cfg
     apply_dataset(cfg, args.dataset)   # sets data.dataset + data.in_channels
+    if args.dinov2:
+        apply_dinov2(cfg)              # umbrella: turn on every DINOv2 component
+    if args.dinov2_resnet:
+        apply_dinov2_resnet(cfg)      # umbrella: ResNet + Sinkhorn + KoLeo only
+    if args.dinov2_lite:
+        apply_dinov2_lite(cfg)        # umbrella: budget ViT (2+6 crops, K=2048)
+    # Granular flags override the umbrella when explicitly passed.
+    if args.backbone is not None:
+        cfg.backbone.name = args.backbone
+    if args.ffn is not None:
+        cfg.backbone.ffn = args.ffn
+    if args.num_registers is not None:
+        cfg.backbone.num_register_tokens = args.num_registers
+    if args.teacher_centering is not None:
+        cfg.loss.centering = args.teacher_centering
+    if args.koleo_weight is not None:
+        cfg.loss.koleo_weight = args.koleo_weight
+    if args.ibot_weight is not None:
+        cfg.loss.ibot_weight = args.ibot_weight
+    if cfg.loss.ibot_weight > 0 and cfg.backbone.name != "vit":
+        parser.error("iBOT needs patch tokens — pass --backbone vit (or --dinov2).")
     if args.epochs is not None:
         cfg.schedule.total_epochs = args.epochs
     if args.precision is not None:

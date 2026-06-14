@@ -80,6 +80,31 @@ class BackboneConfig:
     # Dropout in the attention module (not used in paper, added for small dataset).
     attn_dropout: float = 0.0
 
+    # ── DINOv2 ViT backbone (used when name == "vit") ───────────────────────
+    # Selects the backbone: "resnet" (DINO v1, default) or "vit" (DINOv2).
+    # The ViT exposes patch tokens, which iBOT's masked-patch loss needs.
+    name: str = "resnet"
+
+    # ViT-Tiny-ish geometry for 32×32 inputs: patch 4 → 8×8 = 64 global tokens.
+    # 192 / 3 heads = 64 dims/head (DINOv2 prefers multiples of 64, Sec 5).
+    patch_size: int = 4
+    embed_dim: int = 192
+    depth: int = 6
+    vit_heads: int = 3
+    mlp_ratio: float = 4.0
+
+    # FFN inside each transformer block: "mlp" (GELU) or "swiglu".
+    # DINOv2 uses SwiGLU when training from scratch (Table 17).
+    ffn: str = "mlp"
+
+    # Register tokens (Darcet et al. 2023, the DINOv2 follow-up): extra learnable
+    # tokens that soak up artifacts. 0 disables them.
+    num_register_tokens: int = 0
+
+    # LayerScale init (DINOv2 Sec 4) and stochastic-depth drop rate (Sec 5).
+    layerscale_init: float = 1e-5
+    drop_path: float = 0.1
+
 
 # ---------------------------------------------------------------------------
 # Projection Head
@@ -250,6 +275,30 @@ class EvalConfig:
 
 
 # ---------------------------------------------------------------------------
+# Loss (DINOv2 extensions)
+# ---------------------------------------------------------------------------
+
+@dataclass
+class LossConfig:
+    # Teacher target construction (collapse prevention):
+    #   "softmax"  → DINO v1 EMA-centering then sharpen (Caron 2021, Eq. 4).
+    #   "sinkhorn" → Sinkhorn-Knopp batch normalisation (SwAV/DINOv2, Sec 4).
+    centering: str = "softmax"
+    sinkhorn_iters: int = 3
+
+    # KoLeo regulariser weight (DINOv2 Sec 4): spreads student features across
+    # the batch; 0 disables. Paper-scale weight is 0.1 (Table 3a).
+    koleo_weight: float = 0.0
+
+    # iBOT masked-patch loss weight (Zhou 2022 / DINOv2 Sec 4): 0 disables.
+    # Requires the ViT backbone (needs patch tokens).
+    ibot_weight: float = 0.0
+
+    # Per-sample fraction of patches masked for the student in the iBOT loss.
+    mask_ratio: tuple = (0.1, 0.5)
+
+
+# ---------------------------------------------------------------------------
 # Top-level config
 # ---------------------------------------------------------------------------
 
@@ -264,6 +313,7 @@ class DINOConfig:
     schedule: ScheduleConfig = field(default_factory=ScheduleConfig)
     train: TrainConfig = field(default_factory=TrainConfig)
     eval: EvalConfig = field(default_factory=EvalConfig)
+    loss: LossConfig = field(default_factory=LossConfig)
 
     # Effective LR after linear scaling: lr = base_lr * batch_size / 256
     @property
@@ -282,6 +332,38 @@ def apply_dataset(config: DINOConfig, dataset: str) -> DINOConfig:
         raise ValueError(f"Unknown dataset {dataset!r}; choose 'mnist' or 'cifar10'")
     config.data.dataset = dataset
     config.data.in_channels = 3 if dataset == "cifar10" else 1
+    return config
+
+
+def apply_dinov2(config: DINOConfig) -> DINOConfig:
+    "Flip `config` to the full DINOv2 recipe: ViT+SwiGLU+registers backbone, Sinkhorn centering, KoLeo + iBOT."
+    config.backbone.name = "vit"
+    config.backbone.ffn = "swiglu"
+    config.backbone.num_register_tokens = 4
+    config.loss.centering = "sinkhorn"
+    config.loss.koleo_weight = 0.1
+    config.loss.ibot_weight = 1.0
+    return config
+
+
+def apply_dinov2_resnet(config: DINOConfig) -> DINOConfig:
+    "DINOv2's backbone-agnostic wins on the ResNet: Sinkhorn centering + KoLeo. No iBOT/SwiGLU/registers (ViT-only)."
+    config.backbone.name = "resnet"
+    config.loss.centering = "sinkhorn"
+    config.loss.koleo_weight = 0.1
+    config.loss.ibot_weight = 0.0   # iBOT needs patch tokens; a ResNet has none
+    return config
+
+
+def apply_dinov2_lite(config: DINOConfig) -> DINOConfig:
+    "Budget ViT baseline for autoresearch: the full DINOv2-ViT recipe, but trimmed on the two dominant cost levers."
+    apply_dinov2(config)                  # vit + swiglu + registers + sinkhorn + koleo + iBOT
+    # Crop count is the dominant cost (every crop is a ViT forward). 8+8 → 2+6 is
+    # ~3× cheaper and is also the DINO-paper-standard multi-crop count.
+    config.data.n_global_crops = 2
+    config.data.n_local_crops  = 6
+    # K=4096 is overkill for 10-class MNIST; halving it shrinks both heads + their logits.
+    config.head.out_dim = 2048
     return config
 
 
