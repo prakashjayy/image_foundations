@@ -176,7 +176,9 @@ class MomentumConfig:
     # outperform the student throughout training (Fig. 6, Appendix D).
     # Momentum=0 → immediate collapse; this is the single most critical component
     # (Table 7, row 2: k-NN = 0.1% without momentum).
-    momentum_start: float = 0.99
+    # autoresearch jun14: untested knob. Conv-stem model learns fast (ep1=0.83) → let the
+    # teacher EMA track faster early (0.99 → 0.98).
+    momentum_start: float = 0.98
     momentum_end: float = 1.0         # Reaches 1 at end of training (frozen teacher)
 
     # Center EMA momentum m in: C ← m·C + (1−m)·mean(teacher_outputs).
