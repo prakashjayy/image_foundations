@@ -194,7 +194,8 @@ class OptimizerConfig:
 
     # Base learning rate. Paper uses lr = 0.0005 × batch_size / 256.
     # With batch_size=256 → lr = 0.0005. Linear scaling rule [Goyal et al. 2017].
-    base_lr: float = 5e-4
+    # autoresearch jun14: 2x to 1e-3 — 10ep run plateaus ~0.71, probe convergence headroom.
+    base_lr: float = 1e-3
 
     # AdamW betas — paper does not specify, standard defaults assumed.
     betas: tuple = (0.9, 0.999)
