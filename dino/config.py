@@ -89,7 +89,9 @@ class BackboneConfig:
     # 192 / 3 heads = 64 dims/head (DINOv2 prefers multiples of 64, Sec 5).
     patch_size: int = 4
     embed_dim: int = 192
-    depth: int = 6
+    # autoresearch jun14: depth 8 hurt on plain ViT (optimization-bound); conv stem fixed
+    # optimization, so re-test whether the model can now use more capacity.
+    depth: int = 8
     vit_heads: int = 3
     mlp_ratio: float = 4.0
 
