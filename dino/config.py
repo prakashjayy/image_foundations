@@ -33,20 +33,20 @@ class DataConfig:
     # Multi-crop: paper uses 2 global views (224×224) + 6 local views (96×96).
     # Scale for global views: (0.32, 1.0). Paper found 0.32 optimal (Appendix E).
     # For 32×32 MNIST: global crops sampled at (0.5, 1.0) → 16–32px range.
-    global_crop_size: int = 28
-    global_crop_scale: tuple = (0.7, 1.0)
-    n_global_crops: int = 2          # Paper: always 2 global views fed to teacher + student
+    global_crop_size: int = 32
+    global_crop_scale: tuple = (0.4, 1.0)
+    n_global_crops: int = 8          # full 9d40300 historical config (port to current code)
 
     # Local views: paper (0.05, 0.32) at 96×96. For MNIST: (0.2, 0.5) → 6–14px.
-    local_crop_size: int = 20
+    local_crop_size: int = 14
     local_crop_scale: tuple = (0.2, 0.5)
-    n_local_crops: int = 6           # Paper uses 6–10; confirmed 6 optimal across multiple tests
+    n_local_crops: int = 8           # full 9d40300 historical config (port)
 
     # k for k-NN evaluation. Paper uses k=20; tuned to k=15 for our stronger features.
-    knn_k: int = 15
+    knn_k: int = 20
 
     # Temperature for k-NN weighted voting (Appendix F.1, same as Wu et al. 2018).
-    knn_temperature: float = 0.06
+    knn_temperature: float = 0.07
 
 
 # ---------------------------------------------------------------------------
@@ -94,11 +94,11 @@ class HeadConfig:
 
     # Hidden dimension of the MLP layers.
     # Paper: 2048. Scaled down proportionally to our smaller backbone (256-dim).
-    hidden_dim: int = 512
+    hidden_dim: int = 1024
 
     # Number of MLP layers before the L2 bottleneck.
     # Paper: 3 (total 4 linear layers including the final weight-norm layer).
-    n_layers: int = 2
+    n_layers: int = 3
 
     # Bottleneck dimension (output of L2 norm, input of weight-norm FC).
     # Paper: 256. Kept the same here; not expensive regardless of K.
@@ -108,7 +108,7 @@ class HeadConfig:
     # Paper: K=65536 for ImageNet (ablation: larger K generally better, Appendix C).
     # MNIST has 10 classes and 60K images; K=1024 gives ≥100 prototypes per class
     # on average — sufficient to learn a rich representation.
-    out_dim: int = 1024
+    out_dim: int = 4096
 
     # Activation in MLP. Paper uses GELU throughout (consistent with ViT default).
     activation: str = "gelu"
@@ -132,9 +132,9 @@ class TemperatureConfig:
     # Paper: linear warmup from 0.04 → 0.07 over first 30 epochs (Sec 3 /
     # Appendix D). Starting low prevents collapse in early training.
     # For MNIST 100-epoch run, warmup over first 10 epochs.
-    teacher_temp_start: float = 0.03
+    teacher_temp_start: float = 0.04
     teacher_temp_end: float = 0.07
-    teacher_temp_warmup_epochs: int = 15   # Paper: 30 epochs for 300-epoch run
+    teacher_temp_warmup_epochs: int = 10   # Paper: 30 epochs for 300-epoch run
 
 
 # ---------------------------------------------------------------------------
@@ -149,7 +149,7 @@ class MomentumConfig:
     # outperform the student throughout training (Fig. 6, Appendix D).
     # Momentum=0 → immediate collapse; this is the single most critical component
     # (Table 7, row 2: k-NN = 0.1% without momentum).
-    momentum_start: float = 0.996
+    momentum_start: float = 0.99
     momentum_end: float = 1.0         # Reaches 1 at end of training (frozen teacher)
 
     # Center EMA momentum m in: C ← m·C + (1−m)·mean(teacher_outputs).
@@ -188,7 +188,7 @@ class OptimizerConfig:
 class ScheduleConfig:
     # Warmup: paper linearly ramps LR for the first 10 epochs (Sec 3 Impl.).
     # For 100-epoch MNIST run we use the same 10-epoch warmup.
-    warmup_epochs: int = 4
+    warmup_epochs: int = 2
 
     # After warmup: cosine decay to 0 (Sec 3 Impl.).
     # Paper trains 300–800 epochs on ImageNet. MNIST converges faster;
@@ -229,7 +229,7 @@ class TrainConfig:
 
     # Gradient clipping. Paper does not mention it, but useful for stability
     # with small datasets.
-    gradient_clip_val: float = 5.0
+    gradient_clip_val: float = 3.0
 
     # Logging interval (every N steps).
     log_every_n_steps: int = 50
