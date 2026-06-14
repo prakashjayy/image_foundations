@@ -176,9 +176,9 @@ class MomentumConfig:
     # outperform the student throughout training (Fig. 6, Appendix D).
     # Momentum=0 → immediate collapse; this is the single most critical component
     # (Table 7, row 2: k-NN = 0.1% without momentum).
-    # autoresearch jun14: momentum badly mis-set (ImageNet-slow). 0.96 → 0.9722 (+0.037).
-    # Push 0.92 (collapse risk grows as m→0; paper: m=0 collapses).
-    momentum_start: float = 0.92
+    # autoresearch jun14: momentum badly mis-set (ImageNet-slow). 0.96→0.972, 0.92→0.978
+    # (decelerating). Probe peak → 0.88.
+    momentum_start: float = 0.88
     momentum_end: float = 1.0         # Reaches 1 at end of training (frozen teacher)
 
     # Center EMA momentum m in: C ← m·C + (1−m)·mean(teacher_outputs).
