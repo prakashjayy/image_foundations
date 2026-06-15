@@ -207,8 +207,10 @@ class OptimizerConfig:
 
     # Weight decay: cosine schedule from 0.04 → 0.4 (Sec 3 Implementation).
     # Controls regularisation progressively through training.
+    # autoresearch jun14: 0.4 end is an ImageNet-scale value; model is underfit at ep10,
+    # so test less late regularization → 0.2.
     weight_decay_start: float = 0.04
-    weight_decay_end: float = 0.4
+    weight_decay_end: float = 0.2
 
 
 # ---------------------------------------------------------------------------
