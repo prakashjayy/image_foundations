@@ -27,6 +27,20 @@ from dino.config import DataConfig
 MNIST_MEAN = (0.1307,)
 MNIST_STD  = (0.3081,)
 
+# CIFAR-10 per-channel statistics (computed over the full training set).
+CIFAR10_MEAN = (0.4914, 0.4822, 0.4465)
+CIFAR10_STD  = (0.2470, 0.2435, 0.2616)
+
+_STATS = {
+    "mnist":   (MNIST_MEAN, MNIST_STD),
+    "cifar10": (CIFAR10_MEAN, CIFAR10_STD),
+}
+
+
+def _norm_stats(cfg: DataConfig) -> tuple[tuple, tuple]:
+    """(mean, std) for cfg.dataset — one value per channel, used by all transforms."""
+    return _STATS[cfg.dataset]
+
 
 def global_transform(cfg: DataConfig) -> transforms.Compose:
     """Strong augmentation for the 2 global views fed to teacher + student.
@@ -36,6 +50,7 @@ def global_transform(cfg: DataConfig) -> transforms.Compose:
     Scale range (0.7, 1.0) chosen for MNIST — larger minimum ensures the teacher
     always sees most of the digit (tuned: 0.5→0.6→0.7 each improved, 0.75 regressed).
     """
+    mean, std = _norm_stats(cfg)
     return transforms.Compose([
         # Primary spatial augmentation — same mechanism as paper but smaller
         # scale range since MNIST digits are already small.
@@ -60,17 +75,18 @@ def global_transform(cfg: DataConfig) -> transforms.Compose:
         # the network to look at context rather than one dominant stroke.
         # Not in paper, but standard for small-image self-supervised setups.
         transforms.ToTensor(),
-        transforms.Normalize(MNIST_MEAN, MNIST_STD),
+        transforms.Normalize(mean, std),
         transforms.RandomErasing(p=0.2, scale=(0.02, 0.15), value=0.0),
     ])
 
 
 def clean_transform(cfg: DataConfig) -> transforms.Compose:
     """No-augmentation transform for kNN bank / query evaluation."""
+    mean, std = _norm_stats(cfg)
     return transforms.Compose([
         transforms.Resize(cfg.global_crop_size),
         transforms.ToTensor(),
-        transforms.Normalize(MNIST_MEAN, MNIST_STD),
+        transforms.Normalize(mean, std),
     ])
 
 
@@ -82,6 +98,7 @@ def local_transform(cfg: DataConfig) -> transforms.Compose:
     Lighter augmentation than global: local patches already have limited structure
     so heavy distortion removes all discriminative content.
     """
+    mean, std = _norm_stats(cfg)
     return transforms.Compose([
         transforms.RandomResizedCrop(
             cfg.local_crop_size,
@@ -99,5 +116,5 @@ def local_transform(cfg: DataConfig) -> transforms.Compose:
             [transforms.GaussianBlur(kernel_size=3, sigma=(0.1, 0.5))], p=0.3
         ),
         transforms.ToTensor(),
-        transforms.Normalize(MNIST_MEAN, MNIST_STD),
+        transforms.Normalize(mean, std),
     ])

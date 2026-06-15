@@ -80,6 +80,43 @@ import torch.nn.functional as F
 from dino.config import DINOConfig
 
 
+# ---------------------------------------------------------------------------
+# DINOv2 building blocks (centering variants + regularisers)
+# ---------------------------------------------------------------------------
+
+@torch.no_grad()
+def sinkhorn_knopp(logits: torch.Tensor, temp: float, n_iters: int = 3) -> torch.Tensor:
+    "Sinkhorn-Knopp teacher targets (SwAV/DINOv2): doubly-normalised soft assignment, rows sum to 1."
+    Q = (logits.float() / temp).exp().t()          # (K, B)
+    Q /= Q.sum()
+    K, B = Q.shape
+    for _ in range(n_iters):
+        Q /= Q.sum(dim=1, keepdim=True); Q /= K    # rows (prototypes) uniform
+        Q /= Q.sum(dim=0, keepdim=True); Q /= B    # cols (samples) uniform
+    return (Q * B).t().to(logits.dtype)            # (B, K), each sample a distribution
+
+
+def koleo_loss(x: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
+    "KoLeo regulariser (DINOv2 Sec 4): −mean log(nearest-neighbour distance); spreads L2-normed features (B,D)."
+    x = F.normalize(x, dim=-1)
+    d = torch.cdist(x, x)
+    # Exclude the zero self-distance out-of-place (an inplace fill breaks autograd).
+    d = d + torch.eye(x.shape[0], device=d.device, dtype=d.dtype) * 1e9
+    return -(d.min(dim=1).values + eps).log().mean()
+
+
+def teacher_targets(logits, temp, center, centering, sk_iters) -> torch.Tensor:
+    "Detached teacher soft targets: Sinkhorn assignment, or softmax over EMA-centred logits."
+    if centering == "sinkhorn":
+        return sinkhorn_knopp(logits, temp, sk_iters)
+    return F.softmax((logits - center) / temp, dim=-1).detach()
+
+
+def ema_center(center, batch_logits, momentum) -> torch.Tensor:
+    "Polyak update of the centering vector: m·center + (1−m)·batch_mean."
+    return momentum * center + (1 - momentum) * batch_logits.mean(dim=0, keepdim=True)
+
+
 class DINOLoss(nn.Module):
     """See module docstring for full data-flow and design rationale."""
 
@@ -87,8 +124,11 @@ class DINOLoss(nn.Module):
         super().__init__()
         self.student_temp    = cfg.temperature.student_temp
         self.center_momentum = cfg.momentum.center_momentum
+        self.centering       = cfg.loss.centering        # "softmax" | "sinkhorn"
+        self.sinkhorn_iters  = cfg.loss.sinkhorn_iters
 
         # Non-learnable buffer; persists across batches and survives checkpointing.
+        # Unused when centering == "sinkhorn" (SK needs no running statistics).
         self.register_buffer("center", torch.zeros(1, cfg.head.out_dim))
 
     def forward(
@@ -97,9 +137,9 @@ class DINOLoss(nn.Module):
         teacher_out: list[torch.Tensor],
         teacher_temp: float,
     ) -> torch.Tensor:
-        # Teacher: center then sharpen (stop-gradient already applied upstream).
+        # Teacher targets: Sinkhorn-Knopp, or softmax over centred logits (stop-grad).
         teacher_probs = [
-            F.softmax((t - self.center) / teacher_temp, dim=-1).detach()
+            teacher_targets(t, teacher_temp, self.center, self.centering, self.sinkhorn_iters)
             for t in teacher_out
         ]
         # Student: sharpen only.
@@ -120,13 +160,42 @@ class DINOLoss(nn.Module):
                 n_pairs += 1
         loss = loss / n_pairs
 
-        self._update_center(teacher_out)
+        if self.centering == "softmax":
+            self._update_center(teacher_out)
         return loss
 
     @torch.no_grad()
     def _update_center(self, teacher_out: list[torch.Tensor]) -> None:
-        batch_mean = torch.cat(teacher_out).mean(dim=0, keepdim=True)
-        self.center = (
-            self.center_momentum * self.center
-            + (1 - self.center_momentum) * batch_mean
+        self.center = ema_center(self.center, torch.cat(teacher_out), self.center_momentum)
+
+
+class IBOTLoss(nn.Module):
+    """iBOT masked-patch loss (DINOv2 Sec 4): same-view cross-entropy on masked patch tokens.
+
+    The student sees masked patches; the teacher sees the unmasked crop. Both project
+    through their (untied) iBOT heads. Inputs are the already-gathered masked tokens
+    of shape (M, K), where M is the total masked patches across the batch and crops.
+    """
+
+    def __init__(self, cfg: DINOConfig):
+        super().__init__()
+        self.student_temp    = cfg.temperature.student_temp
+        self.center_momentum = cfg.momentum.center_momentum
+        self.centering       = cfg.loss.centering
+        self.sinkhorn_iters  = cfg.loss.sinkhorn_iters
+        self.register_buffer("center", torch.zeros(1, cfg.head.out_dim))
+
+    def forward(self, student_masked, teacher_masked, teacher_temp) -> torch.Tensor:
+        "Cross-entropy between teacher and student distributions on masked patches; `*_masked`: (M, K)."
+        t_prob = teacher_targets(
+            teacher_masked, teacher_temp, self.center, self.centering, self.sinkhorn_iters
         )
+        s_log = F.log_softmax(student_masked / self.student_temp, dim=-1)
+        loss = -(t_prob * s_log).sum(dim=-1).mean()
+        if self.centering == "softmax":
+            self._update_center(teacher_masked)
+        return loss
+
+    @torch.no_grad()
+    def _update_center(self, teacher_masked: torch.Tensor) -> None:
+        self.center = ema_center(self.center, teacher_masked, self.center_momentum)
