@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Source of images/plain_vs_residual.png. After editing, take a new screenshot from this folder:
+     chrome --headless --force-device-scale-factor=2 --window-size=830,345 --screenshot=../images/plain_vs_residual.png plain_vs_residual.html -->
+<style>
+  body { margin: 0; background: white }
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle }
+  .t { font-size: 15px; font-weight: 600; fill: #1f2937 }
+  .s { font-size: 13px; fill: #5b6472 }
+  .a { fill: none; stroke: #5b6472; stroke-width: 1.5; marker-end: url(#m) }
+</style>
+<svg width="830" height="345" viewBox="0 0 830 345" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/></marker></defs>
+<text class="t" x="190" y="28">Plain block</text>
+<path d="M190,45 L190,95" class="a"/>
+<text class="s" x="202" y="75.0" style="text-anchor:start">x</text>
+<rect x="110" y="95" width="160" height="60" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="190.0" y="130.0">Layers: F</text>
+<path d="M190,155 L190,255" class="a"/>
+<text class="t" x="190" y="275">y = F(x)</text>
+<text class="s" x="190" y="310">To return x, the layers must learn</text>
+<text class="s" x="190" y="329">F(x) = x, which is hard</text>
+<text class="t" x="570" y="28">Residual block</text>
+<path d="M570,45 L570,95" class="a"/>
+<text class="s" x="548" y="76" style="text-anchor:start">x</text>
+<rect x="490" y="95" width="160" height="60" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="570.0" y="130.0">Layers: F</text>
+<path d="M570,155 L570,192" class="a"/>
+<circle cx="570" cy="205" r="13" fill="white" stroke="#5b6472" stroke-width="1.5"/><text class="t" x="570" y="210">+</text>
+<path d="M570,218 L570,255" class="a"/>
+<path d="M570,65 L700,65 L700,205 L583,205" class="a" style="stroke:#2f9e5f;stroke-width:2.5"/><text class="t" x="712" y="140" style="text-anchor:start;fill:#2f9e5f">x (shortcut)</text><text class="t" x="570" y="275">y = F(x) + x</text>
+<text class="s" x="570" y="310">To return x, the layers must learn</text>
+<text class="s" x="570" y="329">F(x) = 0, which is easy</text>
+</svg>

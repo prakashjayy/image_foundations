@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Source of images/gradient_flow.png. After editing, take a new screenshot from this folder:
+     chrome --headless --force-device-scale-factor=2 --window-size=900,385 --screenshot=../images/gradient_flow.png gradient_flow.html -->
+<style>
+  body { margin: 0; background: white }
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle }
+  .t { font-size: 15px; font-weight: 600; fill: #1f2937 }
+  .s { font-size: 13px; fill: #5b6472 }
+  .a { fill: none; stroke: #5b6472; stroke-width: 1.5; marker-end: url(#m) }
+</style>
+<svg width="900" height="385" viewBox="0 0 900 385" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/></marker></defs>
+<text class="t" x="20" y="18" style="text-anchor:start">Plain: y = F(x)</text>
+<rect x="40" y="80" width="90" height="44" rx="7" fill="#f3f4f6" stroke="#8a94a3" stroke-width="1.5"/>
+<text class="t" x="85.0" y="107.0">x₀</text>
+<path d="M130,102 L240,102" class="a"/>
+<text class="s" x="185" y="93">F₁</text>
+<path d="M240,158 L130,158" class="a" style="stroke:#c2410c" stroke-dasharray="5 4"/>
+<text class="s" x="185" y="177" style="fill:#c2410c">× 0.1</text>
+<text class="t" x="85" y="163" style="fill:#c2410c">0.001</text>
+<rect x="240" y="80" width="90" height="44" rx="7" fill="#f3f4f6" stroke="#8a94a3" stroke-width="1.5"/>
+<text class="t" x="285.0" y="107.0">x₁</text>
+<path d="M330,102 L440,102" class="a"/>
+<text class="s" x="385" y="93">F₂</text>
+<path d="M440,158 L330,158" class="a" style="stroke:#c2410c" stroke-dasharray="5 4"/>
+<text class="s" x="385" y="177" style="fill:#c2410c">× 0.1</text>
+<text class="t" x="285" y="163" style="fill:#c2410c">0.01</text>
+<rect x="440" y="80" width="90" height="44" rx="7" fill="#f3f4f6" stroke="#8a94a3" stroke-width="1.5"/>
+<text class="t" x="485.0" y="107.0">x₂</text>
+<path d="M530,102 L640,102" class="a"/>
+<text class="s" x="585" y="93">F₃</text>
+<path d="M640,158 L530,158" class="a" style="stroke:#c2410c" stroke-dasharray="5 4"/>
+<text class="s" x="585" y="177" style="fill:#c2410c">× 0.1</text>
+<text class="t" x="485" y="163" style="fill:#c2410c">0.1</text>
+<rect x="640" y="80" width="90" height="44" rx="7" fill="#f3f4f6" stroke="#8a94a3" stroke-width="1.5"/>
+<text class="t" x="685.0" y="107.0">x₃</text>
+<text class="t" x="685" y="163" style="fill:#c2410c">1</text>
+<text class="s" x="750" y="107" style="text-anchor:start">forward</text><text class="s" x="750" y="163" style="text-anchor:start;fill:#c2410c">gradient, going back</text>
+<text class="t" x="20" y="208" style="text-anchor:start">Residual: y = F(x) + x</text>
+<rect x="40" y="270" width="90" height="44" rx="7" fill="#f3f4f6" stroke="#8a94a3" stroke-width="1.5"/>
+<text class="t" x="85.0" y="297.0">x₀</text>
+<path d="M130,292 L240,292" class="a"/>
+<text class="s" x="185" y="283">F₁</text>
+<path d="M100,270 C120,224 250,224 268,270" class="a" style="stroke:#2f9e5f"/>
+<text class="s" x="185" y="228" style="fill:#2f9e5f">+ x</text>
+<path d="M240,348 L130,348" class="a" style="stroke:#2f9e5f" stroke-dasharray="5 4"/>
+<text class="s" x="185" y="367" style="fill:#2f9e5f">× (0.1 + 1)</text>
+<text class="t" x="85" y="353" style="fill:#2f9e5f">1.331</text>
+<rect x="240" y="270" width="90" height="44" rx="7" fill="#f3f4f6" stroke="#8a94a3" stroke-width="1.5"/>
+<text class="t" x="285.0" y="297.0">x₁</text>
+<path d="M330,292 L440,292" class="a"/>
+<text class="s" x="385" y="283">F₂</text>
+<path d="M300,270 C320,224 450,224 468,270" class="a" style="stroke:#2f9e5f"/>
+<text class="s" x="385" y="228" style="fill:#2f9e5f">+ x</text>
+<path d="M440,348 L330,348" class="a" style="stroke:#2f9e5f" stroke-dasharray="5 4"/>
+<text class="s" x="385" y="367" style="fill:#2f9e5f">× (0.1 + 1)</text>
+<text class="t" x="285" y="353" style="fill:#2f9e5f">1.21</text>
+<rect x="440" y="270" width="90" height="44" rx="7" fill="#f3f4f6" stroke="#8a94a3" stroke-width="1.5"/>
+<text class="t" x="485.0" y="297.0">x₂</text>
+<path d="M530,292 L640,292" class="a"/>
+<text class="s" x="585" y="283">F₃</text>
+<path d="M500,270 C520,224 650,224 668,270" class="a" style="stroke:#2f9e5f"/>
+<text class="s" x="585" y="228" style="fill:#2f9e5f">+ x</text>
+<path d="M640,348 L530,348" class="a" style="stroke:#2f9e5f" stroke-dasharray="5 4"/>
+<text class="s" x="585" y="367" style="fill:#2f9e5f">× (0.1 + 1)</text>
+<text class="t" x="485" y="353" style="fill:#2f9e5f">1.1</text>
+<rect x="640" y="270" width="90" height="44" rx="7" fill="#f3f4f6" stroke="#8a94a3" stroke-width="1.5"/>
+<text class="t" x="685.0" y="297.0">x₃</text>
+<text class="t" x="685" y="353" style="fill:#2f9e5f">1</text>
+<text class="s" x="750" y="297" style="text-anchor:start">forward</text><text class="s" x="750" y="353" style="text-anchor:start;fill:#2f9e5f">gradient, going back</text>
+</svg>

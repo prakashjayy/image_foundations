@@ -26,6 +26,12 @@ website:
         aria-label: RSS
   page-navigation: true
   sidebar:
+    - id: looped-networks
+      style: docked
+      contents:
+        - text: "Looped Networks"
+          href: notebooks/looped-networks/index.qmd
+        - auto: "notebooks/looped-networks/*.ipynb"
     - id: self-supervised-techniques
       style: docked
       contents:
