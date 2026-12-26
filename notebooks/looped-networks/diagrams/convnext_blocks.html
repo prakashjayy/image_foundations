@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Source of images/convnext_blocks.png. After editing, take a new screenshot from this folder:
+     chrome --headless --force-device-scale-factor=2 --window-size=850,490 --screenshot=../images/convnext_blocks.png convnext_blocks.html -->
+<style>
+  body { margin: 0; background: white }
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle }
+  .t { font-size: 15px; font-weight: 600; fill: #1f2937 }
+  .s { font-size: 13px; fill: #5b6472 }
+  .a { fill: none; stroke: #5b6472; stroke-width: 1.5; marker-end: url(#m) }
+</style>
+<svg width="850" height="490" viewBox="0 0 850 490" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/></marker></defs>
+<text class="t" x="130" y="26">ResNet</text>
+<path d="M130,40 L130,86" class="a"/>
+<text class="s" x="62" y="58" style="text-anchor:start"></text>
+<rect x="40" y="86" width="180" height="50" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="130.0" y="107.0">1×1 conv: 256 → 64</text>
+<text class="s" x="130.0" y="125.0">BatchNorm, ReLU</text>
+<path d="M130,136 L130,160" class="a"/>
+<rect x="40" y="160" width="180" height="50" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="130.0" y="181.0">3×3 conv: 64 → 64</text>
+<text class="s" x="130.0" y="199.0">BatchNorm, ReLU</text>
+<path d="M130,210 L130,234" class="a"/>
+<rect x="40" y="234" width="180" height="50" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="130.0" y="255.0">1×1 conv: 64 → 256</text>
+<text class="s" x="130.0" y="273.0">BatchNorm</text>
+<path d="M130,284 L130,400" class="a"/>
+<circle cx="130" cy="413" r="13" fill="white" stroke="#5b6472" stroke-width="1.5"/><text class="t" x="130" y="418">+</text>
+<path d="M130,426 L130,458" class="a"/>
+<text class="t" x="130" y="477">y = F(x) + x</text>
+<path d="M130,68 L245,68 L245,413 L143,413" class="a" style="stroke:#2f9e5f;stroke-width:2.5"/><text class="t" x="420" y="26">ConvNeXt</text>
+<path d="M420,40 L420,86" class="a"/>
+<text class="s" x="352" y="58" style="text-anchor:start"></text>
+<rect x="330" y="86" width="180" height="50" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="420.0" y="107.0">7×7 depthwise: 96</text>
+<text class="s" x="420.0" y="125.0">LayerNorm</text>
+<path d="M420,136 L420,160" class="a"/>
+<rect x="330" y="160" width="180" height="50" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="420.0" y="181.0">1×1 conv: 96 → 384</text>
+<text class="s" x="420.0" y="199.0">GELU</text>
+<path d="M420,210 L420,234" class="a"/>
+<rect x="330" y="234" width="180" height="50" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="420.0" y="255.0">1×1 conv: 384 → 96</text>
+<text class="s" x="420.0" y="273.0">small scale</text>
+<path d="M420,284 L420,400" class="a"/>
+<circle cx="420" cy="413" r="13" fill="white" stroke="#5b6472" stroke-width="1.5"/><text class="t" x="420" y="418">+</text>
+<path d="M420,426 L420,458" class="a"/>
+<text class="t" x="420" y="477">y = F(x) + x</text>
+<path d="M420,68 L535,68 L535,413 L433,413" class="a" style="stroke:#2f9e5f;stroke-width:2.5"/><text class="t" x="710" y="26">ConvNeXt V2</text>
+<path d="M710,40 L710,86" class="a"/>
+<text class="s" x="642" y="58" style="text-anchor:start"></text>
+<rect x="620" y="86" width="180" height="50" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="710.0" y="107.0">7×7 depthwise: 96</text>
+<text class="s" x="710.0" y="125.0">LayerNorm</text>
+<path d="M710,136 L710,160" class="a"/>
+<rect x="620" y="160" width="180" height="50" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="710.0" y="181.0">1×1 conv: 96 → 384</text>
+<text class="s" x="710.0" y="199.0">GELU</text>
+<path d="M710,210 L710,234" class="a"/>
+<rect x="620" y="234" width="180" height="50" rx="7" fill="#e6f5ec" stroke="#2f9e5f" stroke-width="1.5"/>
+<text class="t" x="710.0" y="255.0">GRN: 384</text>
+<text class="s" x="710.0" y="273.0">new in V2</text>
+<path d="M710,284 L710,308" class="a"/>
+<rect x="620" y="308" width="180" height="50" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="710.0" y="338.0">1×1 conv: 384 → 96</text>
+<path d="M710,358 L710,400" class="a"/>
+<circle cx="710" cy="413" r="13" fill="white" stroke="#5b6472" stroke-width="1.5"/><text class="t" x="710" y="418">+</text>
+<path d="M710,426 L710,458" class="a"/>
+<text class="t" x="710" y="477">y = F(x) + x</text>
+<path d="M710,68 L825,68 L825,413 L723,413" class="a" style="stroke:#2f9e5f;stroke-width:2.5"/></svg>

@@ -1,0 +1,93 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Source of images/depthwise.png. After editing, take a new screenshot from this folder:
+     chrome --headless --force-device-scale-factor=2 --window-size=890,765 --screenshot=../images/depthwise.png depthwise.html -->
+<style>
+  body { margin: 0; background: white }
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle }
+  .t { font-size: 15px; font-weight: 600; fill: #1f2937 }
+  .s { font-size: 13px; fill: #5b6472 }
+  .a { fill: none; stroke: #5b6472; stroke-width: 1.5; marker-end: url(#m) }
+</style>
+<svg width="890" height="765" viewBox="0 0 890 765" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/></marker></defs>
+<text class="t" x="20" y="28" style="text-anchor:start;">Normal convolution: every kernel looks at all 14 channels</text>
+<rect x="68" y="67" width="65" height="65" fill="#ffe0b5" stroke="#dd8a1f" stroke-width="1.3"/><path d="M81,67 V132 M68,80 H133" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M94,67 V132 M68,93 H133" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M107,67 V132 M68,106 H133" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M120,67 V132 M68,119 H133" stroke="#dd8a1f" stroke-width=".7" fill="none"/>
+<rect x="59" y="76" width="65" height="65" fill="#cdeed9" stroke="#2f9e5f" stroke-width="1.3"/><path d="M72,76 V141 M59,89 H124" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M85,76 V141 M59,102 H124" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M98,76 V141 M59,115 H124" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M111,76 V141 M59,128 H124" stroke="#2f9e5f" stroke-width=".7" fill="none"/>
+<rect x="50" y="85" width="65" height="65" fill="#cfe2fb" stroke="#3b7dd8" stroke-width="1.3"/><path d="M63,85 V150 M50,98 H115" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M76,85 V150 M50,111 H115" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M89,85 V150 M50,124 H115" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M102,85 V150 M50,137 H115" stroke="#3b7dd8" stroke-width=".7" fill="none"/>
+<text class="s" x="92" y="178">image</text>
+<text class="t" x="92" y="196">5×5×14</text>
+<path d="M155,110 L225,110" class="a"/>
+<rect x="268" y="77" width="39" height="39" fill="#ffe0b5" stroke="#dd8a1f" stroke-width="1.3"/><path d="M281,77 V116 M268,90 H307" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M294,77 V116 M268,103 H307" stroke="#dd8a1f" stroke-width=".7" fill="none"/>
+<rect x="259" y="86" width="39" height="39" fill="#cdeed9" stroke="#2f9e5f" stroke-width="1.3"/><path d="M272,86 V125 M259,99 H298" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M285,86 V125 M259,112 H298" stroke="#2f9e5f" stroke-width=".7" fill="none"/>
+<rect x="250" y="95" width="39" height="39" fill="#cfe2fb" stroke="#3b7dd8" stroke-width="1.3"/><path d="M263,95 V134 M250,108 H289" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M276,95 V134 M250,121 H289" stroke="#3b7dd8" stroke-width=".7" fill="none"/>
+<text class="s" x="278" y="178">one kernel</text>
+<text class="t" x="278" y="196">3×3×14</text>
+<path d="M320,110 L390,110" class="a"/>
+<rect x="410" y="80" width="65" height="65" fill="#e5e7eb" stroke="#8a94a3" stroke-width="1.3"/><path d="M423,80 V145 M410,93 H475" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M436,80 V145 M410,106 H475" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M449,80 V145 M410,119 H475" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M462,80 V145 M410,132 H475" stroke="#8a94a3" stroke-width=".7" fill="none"/>
+<text class="s" x="442" y="178">one map</text>
+<text class="t" x="442" y="196">5×5×1</text>
+<path d="M495,110 L585,110" class="a"/>
+<text class="s" x="540" y="100">96 kernels</text>
+<rect x="631" y="69" width="65" height="65" fill="#e5e7eb" stroke="#8a94a3" stroke-width="1.3"/><path d="M644,69 V134 M631,82 H696" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M657,69 V134 M631,95 H696" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M670,69 V134 M631,108 H696" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M683,69 V134 M631,121 H696" stroke="#8a94a3" stroke-width=".7" fill="none"/>
+<rect x="624" y="76" width="65" height="65" fill="#e5e7eb" stroke="#8a94a3" stroke-width="1.3"/><path d="M637,76 V141 M624,89 H689" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M650,76 V141 M624,102 H689" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M663,76 V141 M624,115 H689" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M676,76 V141 M624,128 H689" stroke="#8a94a3" stroke-width=".7" fill="none"/>
+<rect x="617" y="83" width="65" height="65" fill="#e5e7eb" stroke="#8a94a3" stroke-width="1.3"/><path d="M630,83 V148 M617,96 H682" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M643,83 V148 M617,109 H682" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M656,83 V148 M617,122 H682" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M669,83 V148 M617,135 H682" stroke="#8a94a3" stroke-width=".7" fill="none"/>
+<rect x="610" y="90" width="65" height="65" fill="#e5e7eb" stroke="#8a94a3" stroke-width="1.3"/><path d="M623,90 V155 M610,103 H675" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M636,90 V155 M610,116 H675" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M649,90 V155 M610,129 H675" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M662,90 V155 M610,142 H675" stroke="#8a94a3" stroke-width=".7" fill="none"/>
+<text class="s" x="655" y="178">96 maps</text>
+<text class="t" x="655" y="196">5×5×96</text>
+<text class="s" x="725" y="108" style="text-anchor:start;">3×3×14×96</text>
+<text class="t" x="725" y="130" style="text-anchor:start;">= 12,096 weights</text>
+<path d="M20,222 H870" stroke="#d1d5db" stroke-width="1"/><text class="t" x="20" y="254" style="text-anchor:start;">Depthwise convolution: every kernel looks at its own channel only</text>
+<rect x="66" y="278" width="50" height="50" fill="#cfe2fb" stroke="#3b7dd8" stroke-width="1.3"/><path d="M76,278 V328 M66,288 H116" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M86,278 V328 M66,298 H116" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M96,278 V328 M66,308 H116" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M106,278 V328 M66,318 H116" stroke="#3b7dd8" stroke-width=".7" fill="none"/>
+<path d="M135,303 L235,303" class="a"/>
+<rect x="258" y="286" width="36" height="36" fill="#cfe2fb" stroke="#3b7dd8" stroke-width="1.3"/><path d="M270,286 V322 M258,298 H294" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M282,286 V322 M258,310 H294" stroke="#3b7dd8" stroke-width=".7" fill="none"/>
+<path d="M312,303 L400,303" class="a"/>
+<rect x="418" y="278" width="50" height="50" fill="#cfe2fb" stroke="#3b7dd8" stroke-width="1.3"/><path d="M428,278 V328 M418,288 H468" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M438,278 V328 M418,298 H468" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M448,278 V328 M418,308 H468" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M458,278 V328 M418,318 H468" stroke="#3b7dd8" stroke-width=".7" fill="none"/>
+<rect x="66" y="340" width="50" height="50" fill="#cdeed9" stroke="#2f9e5f" stroke-width="1.3"/><path d="M76,340 V390 M66,350 H116" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M86,340 V390 M66,360 H116" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M96,340 V390 M66,370 H116" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M106,340 V390 M66,380 H116" stroke="#2f9e5f" stroke-width=".7" fill="none"/>
+<path d="M135,365 L235,365" class="a"/>
+<rect x="258" y="348" width="36" height="36" fill="#cdeed9" stroke="#2f9e5f" stroke-width="1.3"/><path d="M270,348 V384 M258,360 H294" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M282,348 V384 M258,372 H294" stroke="#2f9e5f" stroke-width=".7" fill="none"/>
+<path d="M312,365 L400,365" class="a"/>
+<rect x="418" y="340" width="50" height="50" fill="#cdeed9" stroke="#2f9e5f" stroke-width="1.3"/><path d="M428,340 V390 M418,350 H468" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M438,340 V390 M418,360 H468" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M448,340 V390 M418,370 H468" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M458,340 V390 M418,380 H468" stroke="#2f9e5f" stroke-width=".7" fill="none"/>
+<rect x="66" y="402" width="50" height="50" fill="#ffe0b5" stroke="#dd8a1f" stroke-width="1.3"/><path d="M76,402 V452 M66,412 H116" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M86,402 V452 M66,422 H116" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M96,402 V452 M66,432 H116" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M106,402 V452 M66,442 H116" stroke="#dd8a1f" stroke-width=".7" fill="none"/>
+<path d="M135,427 L235,427" class="a"/>
+<rect x="258" y="410" width="36" height="36" fill="#ffe0b5" stroke="#dd8a1f" stroke-width="1.3"/><path d="M270,410 V446 M258,422 H294" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M282,410 V446 M258,434 H294" stroke="#dd8a1f" stroke-width=".7" fill="none"/>
+<path d="M312,427 L400,427" class="a"/>
+<rect x="418" y="402" width="50" height="50" fill="#ffe0b5" stroke="#dd8a1f" stroke-width="1.3"/><path d="M428,402 V452 M418,412 H468" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M438,402 V452 M418,422 H468" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M448,402 V452 M418,432 H468" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M458,402 V452 M418,442 H468" stroke="#dd8a1f" stroke-width=".7" fill="none"/>
+<text class="t" x="91" y="478">⋮</text>
+<text class="t" x="276" y="478">⋮</text>
+<text class="t" x="443" y="478">⋮</text>
+<text class="s" x="91" y="504">14 channels</text>
+<text class="t" x="91" y="522">5×5×14</text>
+<text class="s" x="276" y="504">14 kernels</text>
+<text class="t" x="276" y="522">3×3×1 each</text>
+<text class="s" x="443" y="504">14 maps</text>
+<text class="t" x="443" y="522">5×5×14</text>
+<text class="s" x="725" y="363" style="text-anchor:start;">3×3×1×14</text>
+<text class="t" x="725" y="385" style="text-anchor:start;">= 126 weights</text>
+<path d="M20,548 H870" stroke="#d1d5db" stroke-width="1"/><text class="t" x="20" y="580" style="text-anchor:start;">Then a 1×1 convolution: mixes the 14 channels at each pixel</text>
+<rect x="68" y="617" width="65" height="65" fill="#ffe0b5" stroke="#dd8a1f" stroke-width="1.3"/><path d="M81,617 V682 M68,630 H133" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M94,617 V682 M68,643 H133" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M107,617 V682 M68,656 H133" stroke="#dd8a1f" stroke-width=".7" fill="none"/><path d="M120,617 V682 M68,669 H133" stroke="#dd8a1f" stroke-width=".7" fill="none"/>
+<rect x="59" y="626" width="65" height="65" fill="#cdeed9" stroke="#2f9e5f" stroke-width="1.3"/><path d="M72,626 V691 M59,639 H124" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M85,626 V691 M59,652 H124" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M98,626 V691 M59,665 H124" stroke="#2f9e5f" stroke-width=".7" fill="none"/><path d="M111,626 V691 M59,678 H124" stroke="#2f9e5f" stroke-width=".7" fill="none"/>
+<rect x="50" y="635" width="65" height="65" fill="#cfe2fb" stroke="#3b7dd8" stroke-width="1.3"/><path d="M63,635 V700 M50,648 H115" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M76,635 V700 M50,661 H115" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M89,635 V700 M50,674 H115" stroke="#3b7dd8" stroke-width=".7" fill="none"/><path d="M102,635 V700 M50,687 H115" stroke="#3b7dd8" stroke-width=".7" fill="none"/>
+<text class="s" x="92" y="728">14 maps</text>
+<text class="t" x="92" y="746">5×5×14</text>
+<path d="M155,660 L235,660" class="a"/>
+<rect x="282" y="642" width="15" height="15" fill="#ffe0b5" stroke="#dd8a1f" stroke-width="1.3"/>
+<rect x="273" y="651" width="15" height="15" fill="#cdeed9" stroke="#2f9e5f" stroke-width="1.3"/>
+<rect x="264" y="660" width="15" height="15" fill="#cfe2fb" stroke="#3b7dd8" stroke-width="1.3"/>
+<text class="s" x="278" y="728">one kernel</text>
+<text class="t" x="278" y="746">1×1×14</text>
+<path d="M310,660 L390,660" class="a"/>
+<rect x="410" y="630" width="65" height="65" fill="#e5e7eb" stroke="#8a94a3" stroke-width="1.3"/><path d="M423,630 V695 M410,643 H475" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M436,630 V695 M410,656 H475" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M449,630 V695 M410,669 H475" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M462,630 V695 M410,682 H475" stroke="#8a94a3" stroke-width=".7" fill="none"/>
+<text class="s" x="442" y="728">one map</text>
+<text class="t" x="442" y="746">5×5×1</text>
+<path d="M495,660 L585,660" class="a"/>
+<text class="s" x="540" y="650">96 kernels</text>
+<rect x="631" y="619" width="65" height="65" fill="#e5e7eb" stroke="#8a94a3" stroke-width="1.3"/><path d="M644,619 V684 M631,632 H696" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M657,619 V684 M631,645 H696" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M670,619 V684 M631,658 H696" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M683,619 V684 M631,671 H696" stroke="#8a94a3" stroke-width=".7" fill="none"/>
+<rect x="624" y="626" width="65" height="65" fill="#e5e7eb" stroke="#8a94a3" stroke-width="1.3"/><path d="M637,626 V691 M624,639 H689" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M650,626 V691 M624,652 H689" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M663,626 V691 M624,665 H689" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M676,626 V691 M624,678 H689" stroke="#8a94a3" stroke-width=".7" fill="none"/>
+<rect x="617" y="633" width="65" height="65" fill="#e5e7eb" stroke="#8a94a3" stroke-width="1.3"/><path d="M630,633 V698 M617,646 H682" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M643,633 V698 M617,659 H682" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M656,633 V698 M617,672 H682" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M669,633 V698 M617,685 H682" stroke="#8a94a3" stroke-width=".7" fill="none"/>
+<rect x="610" y="640" width="65" height="65" fill="#e5e7eb" stroke="#8a94a3" stroke-width="1.3"/><path d="M623,640 V705 M610,653 H675" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M636,640 V705 M610,666 H675" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M649,640 V705 M610,679 H675" stroke="#8a94a3" stroke-width=".7" fill="none"/><path d="M662,640 V705 M610,692 H675" stroke="#8a94a3" stroke-width=".7" fill="none"/>
+<text class="s" x="655" y="728">96 maps</text>
+<text class="t" x="655" y="746">5×5×96</text>
+<text class="s" x="725" y="658" style="text-anchor:start;">1×1×14×96</text>
+<text class="t" x="725" y="680" style="text-anchor:start;">= 1,344 weights</text>
+</svg>

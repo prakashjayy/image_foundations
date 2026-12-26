@@ -1,6 +1,6 @@
 "Networks from the Looped Networks course, and helpers to train and test them"
-__all__ = ['conv_bn', 'BasicBlock', 'Bottleneck', 'res_stage', 'ResNet', 'cifar_resnet', 'get_device', 'get_cifar', 'augment',
-           'accuracy', 'fit', 'count_params', 'count_macs', 'sample_image', 'top5']
+__all__ = ['conv_bn', 'BasicBlock', 'Bottleneck', 'res_stage', 'ResNet', 'cifar_resnet', 'ConvNeXtBlock', 'GRN', 'ConvNeXtV2Block', 'LayerNorm2d',
+           'ConvNeXt', 'get_device', 'get_cifar', 'augment', 'accuracy', 'fit', 'count_params', 'count_macs', 'sample_image', 'top5']
 
 from io import BytesIO
 
@@ -89,6 +89,74 @@ class ResNet(nn.Module):
 def cifar_resnet(depth, **kwargs):
     "The small ResNet from the paper's CIFAR-10 experiments, with `depth` layers"
     return ResNet(BasicBlock, [(depth - 2) // 6] * 3, (16, 32, 64), num_classes=10, small=True, **kwargs)
+
+
+class ConvNeXtBlock(nn.Module):
+    "7x7 depthwise convolution, then widen and narrow the channels"
+    def __init__(self, dim):
+        super().__init__()
+        self.dwconv = nn.Conv2d(dim, dim, 7, padding=3, groups=dim)
+        self.norm = nn.LayerNorm(dim, eps=1e-6)
+        self.pwconv1 = nn.Linear(dim, 4 * dim)
+        self.pwconv2 = nn.Linear(4 * dim, dim)
+        self.gamma = nn.Parameter(torch.full((dim,), 1e-6))
+
+    def forward(self, x):
+        out = self.dwconv(x).permute(0, 2, 3, 1)      # channels last
+        out = F.gelu(self.pwconv1(self.norm(out)))    # 4 times wider
+        out = self.gamma * self.pwconv2(out)          # back to `dim`
+        return out.permute(0, 3, 1, 2) + x            # F(x) + x
+
+
+class GRN(nn.Module):
+    "Global response normalisation: strong channels get stronger"
+    def __init__(self, dim):
+        super().__init__()
+        self.gamma = nn.Parameter(torch.zeros(1, 1, 1, dim))
+        self.beta = nn.Parameter(torch.zeros(1, 1, 1, dim))
+
+    def forward(self, x):
+        size = x.norm(dim=(1, 2), keepdim=True)    # one number per channel
+        score = size / (size.mean(dim=-1, keepdim=True) + 1e-6)
+        return self.gamma * (x * score) + self.beta + x
+
+
+class ConvNeXtV2Block(nn.Module):
+    "`ConvNeXtBlock` with `GRN` in the wide part"
+    def __init__(self, dim):
+        super().__init__()
+        self.dwconv = nn.Conv2d(dim, dim, 7, padding=3, groups=dim)
+        self.norm = nn.LayerNorm(dim, eps=1e-6)
+        self.pwconv1 = nn.Linear(dim, 4 * dim)
+        self.grn = GRN(4 * dim)
+        self.pwconv2 = nn.Linear(4 * dim, dim)
+
+    def forward(self, x):
+        out = self.dwconv(x).permute(0, 2, 3, 1)
+        out = F.gelu(self.pwconv1(self.norm(out)))
+        out = self.pwconv2(self.grn(out))             # the new step
+        return out.permute(0, 3, 1, 2) + x            # F(x) + x
+
+
+class LayerNorm2d(nn.LayerNorm):
+    "`LayerNorm` over the channels of an image"
+    def forward(self, x): return super().forward(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2)
+
+
+class ConvNeXt(nn.Module):
+    "Four stages of `block`, each at half the resolution of the one before"
+    def __init__(self, block, depths=(3, 3, 9, 3), dims=(96, 192, 384, 768), num_classes=1000):
+        super().__init__()
+        stem = nn.Sequential(nn.Conv2d(3, dims[0], 4, 4), LayerNorm2d(dims[0], eps=1e-6))
+        downs = [nn.Sequential(LayerNorm2d(a, eps=1e-6), nn.Conv2d(a, b, 2, 2)) for a, b in zip(dims, dims[1:])]
+        self.downsample_layers = nn.ModuleList([stem, *downs])
+        self.stages = nn.ModuleList(nn.Sequential(*[block(dim) for _ in range(depth)]) for depth, dim in zip(depths, dims))
+        self.norm = nn.LayerNorm(dims[-1], eps=1e-6)
+        self.head = nn.Linear(dims[-1], num_classes)
+
+    def forward(self, x):
+        for down, stage in zip(self.downsample_layers, self.stages): x = stage(down(x))
+        return self.head(self.norm(x.mean(dim=(2, 3))))
 
 
 def get_device(): return "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"

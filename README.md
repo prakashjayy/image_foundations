@@ -9,6 +9,7 @@ Hands-on courses on computer vision and image models. Each course is a series of
 The networks that vision models are built on, built from scratch in PyTorch.
 
 1. [ResNet: The Mathematics of Residual Networks](notebooks/looped-networks/00_resnet.ipynb)
+2. [ConvNeXt and ConvNeXt V2: A Modern Residual Block](notebooks/looped-networks/01_convnext.ipynb)
 
 ### [Object Detection](notebooks/object-detection/)
 
