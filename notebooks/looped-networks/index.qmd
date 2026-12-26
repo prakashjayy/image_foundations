@@ -1,6 +1,6 @@
 ---
 title: "Looped Networks"
-description: "The networks that vision models are built on, starting with ResNet, built from scratch in PyTorch."
+description: "The networks that vision models are built on, from ResNet to ConvNeXt V2, built from scratch in PyTorch."
 date: "2026-12-26"
 categories: [course]
 image: images/resnet_blocks.png
@@ -18,13 +18,13 @@ listing:
   filter-ui: false
 ---
 
-Most vision models are built on one of a small number of networks. This section looks at how those networks work, starting with the most widely used one: ResNet.
+Most vision models are built on one of a small number of networks. This section looks at how those networks work. It starts with ResNet and its simple idea, $y = F(x) + x$, and then shows how ConvNeXt and ConvNeXt V2 keep that idea and improve the layers inside $F(x)$.
 
-![The two building blocks of ResNet.](images/resnet_blocks.png){width=600}
+![The building blocks of ResNet, ConvNeXt and ConvNeXt V2.](images/convnext_blocks.png){width=700}
 
 You should know Python and the basics of PyTorch and convolutions. We load the official pretrained weights into our own code and check that the output is the same.
 
-[Read about ResNet →](00_resnet.ipynb){.btn .btn-primary}
+[Start with ResNet →](00_resnet.ipynb){.btn .btn-primary}
 
 ## Lessons
 
