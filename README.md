@@ -22,4 +22,4 @@ Foundational models in Image overview
 - Register Jupyter kernel: `python -m ipykernel install --user --name if --display-name "Python (if)"`
 
 ### Notebooks
-- Clear jupyter notebook outputs: `jupyter nbconvert --clear-output --inplace *.ipynb`
+- Clear jupyter notebook outputs: `jupyter nbconvert --clear-output --inplace notebooks/*/*.ipynb`

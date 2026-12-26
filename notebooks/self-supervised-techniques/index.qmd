@@ -1,0 +1,30 @@
+---
+title: "Self-Supervised Techniques"
+description: "How vision transformers learn from images without labels, one paper at a time, with the key ideas built in PyTorch."
+date: "2026-03-22"
+categories: [course]
+image: images/mae.png
+toc: false
+listing:
+  id: parts
+  contents: "*.ipynb"
+  type: table
+  sort: "filename"
+  fields: [title, description]
+  field-display-names:
+    title: "Part"
+    description: "What it covers"
+  sort-ui: false
+  filter-ui: false
+---
+
+Labelling images is slow and expensive. This course walks through papers that train vision transformers without labels, by predicting parts of an image from the rest of it. It also covers two papers on the transformer itself: ViTDet and Patch n' Pack.
+
+Each part takes one paper and builds its key ideas in PyTorch. You should know PyTorch and have a rough idea of what a transformer is.
+
+[Start with Part 1 →](00_aim.ipynb){.btn .btn-primary}
+
+## Parts
+
+::: {#parts}
+:::

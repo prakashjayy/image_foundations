@@ -1,0 +1,51 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - about.qmd
+    - "notebooks/*/index.qmd"
+    - "notebooks/*/*.ipynb"
+
+execute:
+  enabled: false  # use the outputs saved in the notebooks
+
+website:
+  title: "Image Foundations"
+  site-url: https://prakashjayy.github.io/image_foundations
+  repo-url: https://github.com/prakashjayy/image_foundations
+  navbar:
+    left:
+      - about.qmd
+    right:
+      - icon: github
+        href: https://github.com/prakashjayy/image_foundations
+        aria-label: GitHub
+      - icon: rss
+        href: index.xml
+        aria-label: RSS
+  page-navigation: true
+  sidebar:
+    - id: self-supervised-techniques
+      style: docked
+      contents:
+        - text: "Self-Supervised Techniques"
+          href: notebooks/self-supervised-techniques/index.qmd
+        - auto: "notebooks/self-supervised-techniques/*.ipynb"
+    - id: score-based-models
+      style: docked
+      contents:
+        - text: "Score-Based Models"
+          href: notebooks/score-based-models/index.qmd
+        - auto: "notebooks/score-based-models/*.ipynb"
+
+# parse lists and quotes the way Jupyter does (no blank line needed before them)
+from: markdown+lists_without_preceding_blankline-blank_before_blockquote
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    code-copy: true
