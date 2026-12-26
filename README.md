@@ -16,8 +16,9 @@ Build RetinaNet from an empty file, train it to find people, measure its mistake
 6. [Training RetinaNet](notebooks/object-detection/05_training.ipynb)
 7. [Object Detection Metrics and Errors](notebooks/object-detection/06_metrics_and_errors.ipynb)
 8. [Finding Optimal Anchors](notebooks/object-detection/07_optimal_anchors.ipynb)
-
-Coming next: IoU-based box losses, FCOS and ATSS.
+9. [Bounding Box Losses: IoU, GIoU, DIoU and CIoU](notebooks/object-detection/08_box_losses.ipynb)
+10. [FCOS: Object Detection Without Anchor Boxes](notebooks/object-detection/09_fcos.ipynb)
+11. [ATSS: Adaptive Training Sample Selection](notebooks/object-detection/10_atss.ipynb)
 
 ### [Score-Based Models](notebooks/score-based-models/)
 
