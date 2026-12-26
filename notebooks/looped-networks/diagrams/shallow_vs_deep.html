@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Source of images/shallow_vs_deep.png. After editing, take a new screenshot from this folder:
+     chrome --headless --force-device-scale-factor=2 --window-size=800,400 --screenshot=../images/shallow_vs_deep.png shallow_vs_deep.html -->
+<style>
+  body { margin: 0; background: white }
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle }
+  .t { font-size: 15px; font-weight: 600; fill: #1f2937 }
+  .s { font-size: 13px; fill: #5b6472 }
+  .a { fill: none; stroke: #5b6472; stroke-width: 1.5; marker-end: url(#m) }
+</style>
+<svg width="800" height="400" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/></marker></defs>
+<text class="t" x="190" y="28">Shallow network</text>
+<path d="M190,45 L190,85" class="a"/>
+<text class="s" x="202" y="70.0" style="text-anchor:start">x</text>
+<rect x="110" y="85" width="160" height="60" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="190.0" y="120.0">N layers: F</text>
+<path d="M190,145 L190,190" class="a"/>
+<text class="t" x="190" y="210">y = F(x)</text>
+<text class="t" x="570" y="28">Deeper network</text>
+<path d="M570,45 L570,85" class="a"/>
+<text class="s" x="582" y="70.0" style="text-anchor:start">x</text>
+<rect x="490" y="85" width="160" height="60" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="570.0" y="120.0">N layers: F</text>
+<path d="M570,145 L570,190" class="a"/>
+<text class="s" x="582" y="172.5" style="text-anchor:start">F(x)</text>
+<rect x="490" y="190" width="160" height="44" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="570.0" y="217.0">Extra layer: G</text>
+<path d="M570,234 L570,275" class="a"/>
+<text class="s" x="582" y="259.5" style="text-anchor:start">G(F(x)) = F(x)</text>
+<rect x="490" y="275" width="160" height="44" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="570.0" y="302.0">Extra layer: M</text>
+<path d="M570,319 L570,360" class="a"/>
+<text class="t" x="570" y="380">y = M(G(F(x))) = F(x)</text>
+</svg>
