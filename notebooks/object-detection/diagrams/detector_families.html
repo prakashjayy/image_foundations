@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Source of images/detector_families.png. After editing, take a new screenshot from this folder:
+     chrome --headless --force-device-scale-factor=2 --window-size=980,225 --screenshot=../images/detector_families.png detector_families.html -->
+<style>
+  body { margin: 0; background: white }
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle }
+  .t { font-size: 15px; font-weight: 600; fill: #1f2937 }
+  .s { font-size: 13px; fill: #5b6472 }
+  .a { fill: none; stroke: #5b6472; stroke-width: 1.5; marker-end: url(#m) }
+</style>
+<svg width="980" height="225" viewBox="0 0 980 225" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/></marker></defs>
+<rect x="20" y="95" width="90" height="50" rx="7" fill="#f3f4f6" stroke="#8a94a3" stroke-width="1.5"/>
+<text class="t" x="65.0" y="125.0">Image</text>
+<rect x="150" y="95" width="110" height="50" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="205.0" y="125.0">Backbone</text>
+<rect x="300" y="95" width="120" height="50" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="360.0" y="125.0">Feature map</text>
+<path d="M110,120 L150,120" class="a"/>
+<path d="M260,120 L300,120" class="a"/>
+<text class="t" x="675" y="32">Two-stage: Faster R-CNN</text>
+<rect x="480" y="45" width="130" height="50" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="545.0" y="75.0">Propose regions</text>
+<rect x="650" y="45" width="150" height="50" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="725.0" y="66.0">Crop features</text>
+<text class="s" x="725.0" y="84.0">for each region</text>
+<rect x="840" y="45" width="120" height="50" rx="7" fill="#e6f5ec" stroke="#2f9e5f" stroke-width="1.5"/>
+<text class="t" x="900.0" y="75.0">Class + box</text>
+<path d="M420,112 L450,112 L450,70 L480,70" class="a"/>
+<path d="M610,70 L650,70" class="a"/>
+<path d="M800,70 L840,70" class="a"/>
+<text class="t" x="675" y="142">One-stage: RetinaNet, FCOS, YOLO</text>
+<rect x="480" y="155" width="480" height="50" rx="7" fill="#e6f5ec" stroke="#2f9e5f" stroke-width="1.5"/>
+<text class="t" x="720.0" y="185.0">Class + box at every location</text>
+<path d="M420,128 L450,128 L450,180 L480,180" class="a"/>
+</svg>
