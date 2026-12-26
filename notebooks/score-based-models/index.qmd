@@ -1,0 +1,48 @@
+---
+title: "Score-Based Models"
+description: "The score function: what it is, how to learn it from data, and how denoising makes that practical."
+date: "2025-06-03"
+categories: [course]
+image: images/gaussian_score.png
+toc: false
+listing:
+  id: parts
+  contents: "*.ipynb"
+  type: table
+  sort: "filename"
+  fields: [title, description]
+  field-display-names:
+    title: "Part"
+    description: "What it covers"
+  sort-ui: false
+  filter-ui: false
+---
+
+The score is the gradient of the log density of the data. If a network can learn it, we can use it to generate new samples. This course starts from vector fields and densities, and works up to learning the score by denoising.
+
+![The score of a mixture of two Gaussians, from Part 3. The arrows point towards higher density.](images/gaussian_score.png){width=400}
+
+## Parts
+
+Read these in order. You need some calculus, basic probability and a little PyTorch.
+
+[Start with Part 1 →](00_vector_field.ipynb){.btn .btn-primary}
+
+::: {#parts}
+:::
+
+## Further reading
+
+- [Derivation of score matching](https://andrewcharlesjones.github.io/journal/21-score-matching.html), an excellent blog post
+- [Yang Song's talk on score-based generative modelling](https://www.youtube.com/watch?v=wMmqCMwuM2Q)
+- [Papers on score-based generative modelling](https://scorebasedgenerativemodeling.github.io/)
+- [Jakub Tomczak's post on score matching](https://jmtomczak.github.io/blog/16/16_score_matching.html)
+- [A collection of videos to watch](https://x.com/RisingSayak/status/1822121590558953531)
+
+Papers, in order:
+
+1. *Estimation of non-normalized statistical models by score matching*, Hyvärinen, 2005. Introduced score matching.
+2. *A Connection Between Score Matching and Denoising Autoencoders*, Vincent, 2011. Introduced denoising score matching.
+3. *Sliced Score Matching*, Song, Garg, Shi and Ermon, 2019. Made score matching efficient to train.
+4. *Generative Modeling by Estimating Gradients of the Data Distribution*, Song and Ermon, 2019. Used multiple noise levels (NCSN) to generate images.
+5. *Score-Based Generative Modeling through Stochastic Differential Equations*, Song et al., 2021.

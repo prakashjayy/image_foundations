@@ -1,0 +1,11 @@
+---
+title: "Image Foundations"
+subtitle: "Foundational vision models, explained and built step by step in PyTorch"
+listing:
+  contents: "notebooks/*/index.qmd"
+  type: default
+  sort: "date desc"
+  feed: true
+page-layout: full
+toc: false
+---

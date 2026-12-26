@@ -1,0 +1,76 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Source of images/retinanet.png. After editing, take a new screenshot from this folder:
+     chrome --headless --force-device-scale-factor=2 --window-size=940,490 --screenshot=../images/retinanet.png retinanet.html -->
+<style>
+  body { margin: 0; background: white }
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle }
+  .t { font-size: 15px; font-weight: 600; fill: #1f2937 }
+  .s { font-size: 13px; fill: #5b6472 }
+  .a { fill: none; stroke: #5b6472; stroke-width: 1.5; marker-end: url(#m) }
+</style>
+<svg width="940" height="490" viewBox="0 0 940 490" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/></marker></defs>
+<text class="t" x="205" y="30">Backbone (ResNet-50)</text>
+<text class="t" x="545" y="30">Feature pyramid (FPN)</text>
+<text class="t" x="825" y="30">Heads (shared)</text>
+<rect x="20" y="430" width="370" height="45" rx="7" fill="#f3f4f6" stroke="#8a94a3" stroke-width="1.5"/>
+<text class="t" x="205.0" y="457.5">Image</text>
+<rect x="140" y="200" width="130" height="50" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="205.0" y="221.0">C5</text>
+<text class="s" x="205.0" y="239.0">stride 32</text>
+<rect x="480" y="200" width="130" height="50" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="545.0" y="221.0">P5</text>
+<text class="s" x="545.0" y="239.0">stride 32</text>
+<path d="M270,225 L480,225" class="a"/>
+<text class="s" x="375" y="217">1×1 conv</text>
+<rect x="140" y="275" width="130" height="50" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="205.0" y="296.0">C4</text>
+<text class="s" x="205.0" y="314.0">stride 16</text>
+<rect x="480" y="275" width="130" height="50" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="545.0" y="296.0">P4</text>
+<text class="s" x="545.0" y="314.0">stride 16</text>
+<path d="M270,300 L480,300" class="a"/>
+<text class="s" x="375" y="292">1×1 conv</text>
+<rect x="140" y="350" width="130" height="50" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="205.0" y="371.0">C3</text>
+<text class="s" x="205.0" y="389.0">stride 8</text>
+<rect x="480" y="350" width="130" height="50" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="545.0" y="371.0">P3</text>
+<text class="s" x="545.0" y="389.0">stride 8</text>
+<path d="M270,375 L480,375" class="a"/>
+<text class="s" x="375" y="367">1×1 conv</text>
+<rect x="480" y="125" width="130" height="50" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="545.0" y="146.0">P6</text>
+<text class="s" x="545.0" y="164.0">stride 64</text>
+<rect x="480" y="50" width="130" height="50" rx="7" fill="#fff1df" stroke="#dd8a1f" stroke-width="1.5"/>
+<text class="t" x="545.0" y="71.0">P7</text>
+<text class="s" x="545.0" y="89.0">stride 128</text>
+<path d="M205,430 L205,400" class="a"/>
+<path d="M205,350 L205,325" class="a"/>
+<path d="M205,275 L205,250" class="a"/>
+<path d="M205,200 L205,150 L480,150" class="a"/>
+<text class="s" x="345" y="142">3×3 conv, stride 2</text>
+<path d="M545,125 L545,100" class="a"/>
+<text class="s" x="592" y="117">3×3 conv</text>
+<path d="M545,250 L545,275" class="a"/>
+<path d="M545,325 L545,350" class="a"/>
+<text class="s" x="590" y="267">upsample</text>
+<text class="s" x="590" y="342">upsample</text>
+<rect x="740" y="165" width="170" height="50" rx="7" fill="#e6f5ec" stroke="#2f9e5f" stroke-width="1.5"/>
+<text class="t" x="825.0" y="186.0">Class head</text>
+<text class="s" x="825.0" y="204.0">a score per class</text>
+<rect x="740" y="235" width="170" height="50" rx="7" fill="#e6f5ec" stroke="#2f9e5f" stroke-width="1.5"/>
+<text class="t" x="825.0" y="256.0">Box head</text>
+<text class="s" x="825.0" y="274.0">four offsets</text>
+<path d="M610,75 L680,75" class="a" style="marker-end:none"/>
+<path d="M610,150 L680,150" class="a" style="marker-end:none"/>
+<path d="M610,225 L680,225" class="a" style="marker-end:none"/>
+<path d="M610,300 L680,300" class="a" style="marker-end:none"/>
+<path d="M610,375 L680,375" class="a" style="marker-end:none"/>
+<path d="M680,75 L680,375" class="a" style="marker-end:none"/>
+<path d="M680,190 L740,190" class="a"/>
+<path d="M680,260 L740,260" class="a"/>
+<text class="s" x="825" y="310">The same two heads</text>
+<text class="s" x="825" y="328">run on every level</text>
+</svg>

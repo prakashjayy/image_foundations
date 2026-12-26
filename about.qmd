@@ -1,0 +1,8 @@
+---
+title: "About"
+toc: false
+---
+
+Image Foundations is a set of notebooks that walk through foundational image models, building up each paper's key ideas in PyTorch.
+
+The notebooks and setup instructions are on [GitHub](https://github.com/prakashjayy/image_foundations).

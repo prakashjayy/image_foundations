@@ -1,0 +1,62 @@
+---
+title: "Object Detection"
+description: "Build RetinaNet from an empty file, train it to find people, measure its mistakes, and then improve it with ideas from later papers."
+date: "2022-12-30"
+categories: [course]
+image: images/detections.png
+toc: false
+listing:
+  - id: build
+    contents:
+      - 00_introduction.ipynb
+      - 01_anchors.ipynb
+      - 02_network.ipynb
+      - 03_matching.ipynb
+      - 04_focal_loss.ipynb
+      - 05_training.ipynb
+      - 06_metrics_and_errors.ipynb
+    type: table
+    sort: "filename"
+    fields: [title, description]
+    field-display-names:
+      title: "Part"
+      description: "What it covers"
+    sort-ui: false
+    filter-ui: false
+  - id: improve
+    contents:
+      - 07_optimal_anchors.ipynb
+      - 08_box_losses.ipynb
+      - 09_fcos.ipynb
+      - 10_atss.ipynb
+    type: table
+    sort: "filename"
+    fields: [title, description]
+    field-display-names:
+      title: "Part"
+      description: "What it covers"
+    sort-ui: false
+    filter-ui: false
+---
+
+An object detector finds every object in an image and draws a box around it. In this course you will build one yourself, RetinaNet, and train it to find pedestrians. Then you will improve it, one idea at a time.
+
+![People found by the detector we build in this course. The numbers are confidence scores.](images/detections.png)
+
+You should know Python and some PyTorch, but you don't need any experience with object detection. The dataset is small (170 images), and each training run took about four minutes on an Apple M5 laptop. All the code we write is collected in [`retinanet.py`](https://github.com/prakashjayy/image_foundations/blob/main/notebooks/object-detection/retinanet.py), so each part can build on the ones before it.
+
+[Start with Part 1 →](00_introduction.ipynb){.btn .btn-primary}
+
+## Build RetinaNet
+
+Take these in order. By the end you will have a working detector, and know how good it is.
+
+::: {#build}
+:::
+
+## Improve it
+
+Each part takes one idea, explains it, and tests it on the detector you built.
+
+::: {#improve}
+:::

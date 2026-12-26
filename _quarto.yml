@@ -1,0 +1,71 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - about.qmd
+    - "notebooks/*/index.qmd"
+    - "notebooks/*/*.ipynb"
+
+execute:
+  enabled: false  # use the outputs saved in the notebooks
+
+website:
+  title: "Image Foundations"
+  site-url: https://prakashjayy.github.io/image_foundations
+  repo-url: https://github.com/prakashjayy/image_foundations
+  navbar:
+    left:
+      - about.qmd
+    right:
+      - icon: github
+        href: https://github.com/prakashjayy/image_foundations
+        aria-label: GitHub
+      - icon: rss
+        href: index.xml
+        aria-label: RSS
+  page-navigation: true
+  sidebar:
+    - id: self-supervised-techniques
+      style: docked
+      contents:
+        - text: "Self-Supervised Techniques"
+          href: notebooks/self-supervised-techniques/index.qmd
+        - auto: "notebooks/self-supervised-techniques/*.ipynb"
+    - id: score-based-models
+      style: docked
+      contents:
+        - text: "Score-Based Models"
+          href: notebooks/score-based-models/index.qmd
+        - auto: "notebooks/score-based-models/*.ipynb"
+    - id: object-detection
+      style: docked
+      contents:
+        - text: "Object Detection"
+          href: notebooks/object-detection/index.qmd
+        - section: "Build RetinaNet"
+          contents:
+            - notebooks/object-detection/00_introduction.ipynb
+            - notebooks/object-detection/01_anchors.ipynb
+            - notebooks/object-detection/02_network.ipynb
+            - notebooks/object-detection/03_matching.ipynb
+            - notebooks/object-detection/04_focal_loss.ipynb
+            - notebooks/object-detection/05_training.ipynb
+            - notebooks/object-detection/06_metrics_and_errors.ipynb
+        - section: "Improve it"
+          contents:
+            - notebooks/object-detection/07_optimal_anchors.ipynb
+            - notebooks/object-detection/08_box_losses.ipynb
+            - notebooks/object-detection/09_fcos.ipynb
+            - notebooks/object-detection/10_atss.ipynb
+
+# parse lists and quotes the way Jupyter does (no blank line needed before them)
+from: markdown+lists_without_preceding_blankline-blank_before_blockquote
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    code-copy: true
