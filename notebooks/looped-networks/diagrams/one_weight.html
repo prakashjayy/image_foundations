@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Source of images/one_weight.png. After editing, take a new screenshot from this folder:
+     chrome --headless --force-device-scale-factor=2 --window-size=850,325 --screenshot=../images/one_weight.png one_weight.html -->
+<style>
+  body { margin: 0; background: white }
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle }
+  .t { font-size: 15px; font-weight: 600; fill: #1f2937 }
+  .s { font-size: 13px; fill: #5b6472 }
+  .a { fill: none; stroke: #5b6472; stroke-width: 1.5; marker-end: url(#m) }
+</style>
+<svg width="850" height="325" viewBox="0 0 850 325" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/></marker></defs>
+<defs><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker></defs>
+<rect x="370" y="15" width="110" height="44" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="425.0" y="42.0">w</text>
+<text class="s" x="425" y="78">one weight, used twice</text>
+<path d="M370,37 L245,37 L245,110" class="a"/>
+<path d="M480,37 L605,37 L605,110" class="a"/>
+<rect x="30" y="110" width="70" height="44" rx="7" fill="#f3f4f6" stroke="#8a94a3" stroke-width="1.5"/>
+<text class="t" x="65.0" y="137.0">x</text>
+<rect x="190" y="110" width="110" height="44" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="245.0" y="137.0">× w</text>
+<rect x="390" y="110" width="70" height="44" rx="7" fill="#f3f4f6" stroke="#8a94a3" stroke-width="1.5"/>
+<text class="t" x="425.0" y="137.0">y</text>
+<rect x="550" y="110" width="110" height="44" rx="7" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="t" x="605.0" y="137.0">× w</text>
+<rect x="750" y="110" width="70" height="44" rx="7" fill="#f3f4f6" stroke="#8a94a3" stroke-width="1.5"/>
+<text class="t" x="785.0" y="137.0">z</text>
+<path d="M100,132 L190,132" class="a"/>
+<path d="M300,132 L390,132" class="a"/>
+<path d="M460,132 L550,132" class="a"/>
+<path d="M660,132 L750,132" class="a"/>
+<path d="M245,154 L245,235 L412,235" class="a" style="stroke:#c2410c;marker-end:url(#r)" stroke-dasharray="5 4"/>
+<path d="M605,154 L605,235 L438,235" class="a" style="stroke:#c2410c;marker-end:url(#r)" stroke-dasharray="5 4"/>
+<circle cx="425" cy="235" r="13" fill="white" stroke="#5b6472" stroke-width="1.5"/><text class="t" x="425" y="240">+</text>
+<text class="s" x="328" y="225" style="fill:#c2410c">first use: w · x</text>
+<text class="s" x="522" y="225" style="fill:#c2410c">second use: y</text>
+<path d="M425,248 L425,285" class="a" style="stroke:#c2410c;marker-end:url(#r)" stroke-dasharray="5 4"/>
+<text class="t" x="425" y="308" style="fill:#c2410c">dz/dw = w · x + y = 2wx</text>
+</svg>

@@ -10,6 +10,7 @@ The networks that vision models are built on, built from scratch in PyTorch.
 
 1. [ResNet: The Mathematics of Residual Networks](notebooks/looped-networks/00_resnet.ipynb)
 2. [ConvNeXt and ConvNeXt V2: A Modern Residual Block](notebooks/looped-networks/01_convnext.ipynb)
+3. [Looped Networks: Using the Same Weight Twice](notebooks/looped-networks/02_looped_networks.ipynb)
 
 ### [Object Detection](notebooks/object-detection/)
 

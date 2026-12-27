@@ -1,0 +1,110 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Source of images/tiny_vs_looped.png. After editing, take a new screenshot from this folder:
+     chrome --headless --force-device-scale-factor=2 --window-size=750,330 --screenshot=../images/tiny_vs_looped.png tiny_vs_looped.html -->
+<style>
+  body { margin: 0; background: white }
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle }
+  .t { font-size: 15px; font-weight: 600; fill: #1f2937 }
+  .s { font-size: 13px; fill: #5b6472 }
+  .a { fill: none; stroke: #5b6472; stroke-width: 1.5; marker-end: url(#m) }
+</style>
+<svg width="750" height="330" viewBox="0 0 750 330" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/></marker></defs>
+<text class="t" x="20" y="22" style="text-anchor:start">ConvNeXt V2-Tiny: 18 runs, 18 blocks learned, 28.6M weights</text>
+<text class="s" x="20" y="52" style="text-anchor:start">stage 1</text>
+<rect x="20" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="35" y="84">1</text>
+<rect x="55" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="70" y="84">2</text>
+<rect x="90" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="105" y="84">3</text>
+<text class="s" x="20" y="116" style="text-anchor:start">d = 3, r = 1</text>
+<text class="s" x="150" y="52" style="text-anchor:start">stage 2</text>
+<rect x="150" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="165" y="84">1</text>
+<rect x="185" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="200" y="84">2</text>
+<rect x="220" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="235" y="84">3</text>
+<text class="s" x="150" y="116" style="text-anchor:start">d = 3, r = 1</text>
+<text class="s" x="280" y="52" style="text-anchor:start">stage 3</text>
+<rect x="280" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="295" y="84">1</text>
+<rect x="315" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="330" y="84">2</text>
+<rect x="350" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="365" y="84">3</text>
+<rect x="385" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="400" y="84">4</text>
+<rect x="420" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="435" y="84">5</text>
+<rect x="455" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="470" y="84">6</text>
+<rect x="490" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="505" y="84">7</text>
+<rect x="525" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="540" y="84">8</text>
+<rect x="560" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="575" y="84">9</text>
+<text class="s" x="280" y="116" style="text-anchor:start">d = 9, r = 1</text>
+<text class="s" x="620" y="52" style="text-anchor:start">stage 4</text>
+<rect x="620" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="635" y="84">1</text>
+<rect x="655" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="670" y="84">2</text>
+<rect x="690" y="64" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="705" y="84">3</text>
+<text class="s" x="620" y="116" style="text-anchor:start">d = 3, r = 1</text>
+<text class="t" x="20" y="162" style="text-anchor:start">Looped ConvNeXt: 18 runs, 10 blocks learned, 11.9M weights</text>
+<text class="s" x="20" y="192" style="text-anchor:start">stage 1</text>
+<rect x="20" y="204" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="35" y="224">1</text>
+<rect x="55" y="204" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="70" y="224">2</text>
+<rect x="90" y="204" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="105" y="224">3</text>
+<text class="s" x="20" y="256" style="text-anchor:start">d = 3, r = 1</text>
+<text class="s" x="150" y="192" style="text-anchor:start">stage 2</text>
+<rect x="150" y="204" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="165" y="224">1</text>
+<rect x="185" y="204" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="200" y="224">2</text>
+<rect x="220" y="204" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="235" y="224">3</text>
+<text class="s" x="150" y="256" style="text-anchor:start">d = 3, r = 1</text>
+<text class="s" x="280" y="192" style="text-anchor:start">stage 3</text>
+<rect x="280" y="204" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="295" y="224">1</text>
+<rect x="315" y="204" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="330" y="224">2</text>
+<rect x="350" y="204" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="365" y="224">3</text>
+<rect x="385" y="204" width="30" height="30" rx="5" fill="white" stroke="#3b7dd8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="s" x="400" y="224">1</text>
+<rect x="420" y="204" width="30" height="30" rx="5" fill="white" stroke="#3b7dd8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="s" x="435" y="224">2</text>
+<rect x="455" y="204" width="30" height="30" rx="5" fill="white" stroke="#3b7dd8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="s" x="470" y="224">3</text>
+<rect x="490" y="204" width="30" height="30" rx="5" fill="white" stroke="#3b7dd8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="s" x="505" y="224">1</text>
+<rect x="525" y="204" width="30" height="30" rx="5" fill="white" stroke="#3b7dd8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="s" x="540" y="224">2</text>
+<rect x="560" y="204" width="30" height="30" rx="5" fill="white" stroke="#3b7dd8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="s" x="575" y="224">3</text>
+<text class="s" x="280" y="256" style="text-anchor:start">d = 3, r = 3</text>
+<text class="s" x="620" y="192" style="text-anchor:start">stage 4</text>
+<rect x="620" y="204" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="635" y="224">1</text>
+<rect x="655" y="204" width="30" height="30" rx="5" fill="white" stroke="#3b7dd8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="s" x="670" y="224">1</text>
+<rect x="690" y="204" width="30" height="30" rx="5" fill="white" stroke="#3b7dd8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="s" x="705" y="224">1</text>
+<text class="s" x="620" y="256" style="text-anchor:start">d = 1, r = 3</text>
+<rect x="20" y="285" width="30" height="30" rx="5" fill="#e8f1fd" stroke="#3b7dd8" stroke-width="1.5"/>
+<text class="s" x="35" y="305">1</text>
+<text class="s" x="60" y="305" style="text-anchor:start">a block with its own weights</text>
+<rect x="280" y="285" width="30" height="30" rx="5" fill="white" stroke="#3b7dd8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="s" x="295" y="305">1</text>
+<text class="s" x="320" y="305" style="text-anchor:start">the same block again, no new weights</text>
+</svg>
