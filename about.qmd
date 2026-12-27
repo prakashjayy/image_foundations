@@ -6,3 +6,37 @@ toc: false
 Image Foundations is a set of notebooks that walk through foundational image models, building up each paper's key ideas in PyTorch.
 
 The notebooks and setup instructions are on [GitHub](https://github.com/prakashjayy/image_foundations).
+
+## About me
+
+I'm Prakash Vanapalli. I have worked in deep learning for over 9 years, building computer vision, medical imaging and generative AI systems and taking them to production.
+
+I enjoy learning things from scratch, and I love writing and teaching about them. For any topic, I start with the mathematics, understand why it works, and build from there. That is also how these courses are written.
+
+### What I'm working on now
+
+I'm a Principal Applied AI Scientist at [Qure AI](https://qure.ai/), where I lead the applied AI team. I developed a framework that processes chest CTs and identifies multiple findings. Nodule detection is one of its modules.
+
+We are also building agents that read radiology reports, extract the findings and turn them into structured information. The long-term goal is to map each of these findings to where it appears on the scan. This is done and deployed for lung nodules and pulmonary embolism (PE).
+
+### Where I've worked
+
+- **[Qure AI](https://qure.ai/)**, Principal Applied AI Scientist (present)
+- **[Invideo AI](https://ai.invideo.io/)**, AI Research Scientist and GenAI Team Lead (2024–2026)
+- **[Qure AI](https://qure.ai/)**, Director, Data Science (2021–2024)
+- **[Fractal AI](https://fractal.ai/)**, Senior Data Scientist (2017–2021)
+- **Lemoxo Technologies**, Junior Data Scientist (2016–2017)
+
+### Earlier projects
+
+- **Talking heads:** a generative model that makes talking-head videos, trained on over 5,000 hours of audio and video.
+- **SyncNet:** a CLIP-style model that checks whether audio and video are in sync, trained on over 10,000 hours of data.
+- **Nodule detection in chest CT:** 3D object detection, trained on over 200,000 scans.
+- **Retail shelf analysis:** detecting over 200 products in a single image and identifying over 5,000 different ones.
+- **Defects in product X-rays:** finding very small defects without opening the product, using self-supervised learning and segmentation.
+- **People in drone footage:** detection with thermal and normal cameras, trained on over 100 hours of video.
+- **Diabetic retinopathy:** a research project on detecting the disease from eye images, trained on 50,000 images.
+
+### Find me
+
+[GitHub](https://github.com/prakashjayy) · [LinkedIn](https://www.linkedin.com/in/prakash-vanapalli-99909b3a/) · [X](https://twitter.com/14prakash) · [Medium](https://medium.com/@14prakash)
